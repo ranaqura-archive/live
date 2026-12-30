@@ -10,8 +10,7 @@ export const SITE = {
     x: "https://x.com/ranaqura_info",
     youtube: "https://www.youtube.com/@ranaqura0610",
   },
-  // Set this after creating the GitHub repository.
-  repoUrl: "https://github.com/your-name/ranaqura-live-archive",
+  repoUrl: "https://github.com/ranaqura-archive/live",
 } as const;
 
 /** Member colour accents, in a fixed order for cycling through headings. */
