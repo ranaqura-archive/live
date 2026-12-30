@@ -1,0 +1,157 @@
+# ラナキュラ LIVE ARCHIVE
+
+ラナキュラのライブ情報（イベント・会場・持ち時間・セットリスト）を記録するファン製データベースです。
+
+- **イベント / 会場 / 持ち時間** の登録は管理者（GitHub OAuth 認証）のみ
+- **セットリスト** はログイン不要の匿名申請。管理者が承認したものだけが公開される
+- 1つのイベントで **複数回ステージに立った** 場合は、ステージ（出演）ごとに持ち時間・SE・セットリストを管理
+- ファンが管理する Google スプレッドシートから **過去のセットリストを一括取込** 可能（会場シートと日付＋イベント名で照合）
+
+> このサイトはファンが運営する非公式のデータベースです。グループ・事務所とは関係ありません。
+
+## 技術スタック
+
+| 役割 | 技術 |
+|---|---|
+| フレームワーク | Next.js 16 (App Router) on [vinext](https://github.com/cloudflare/vinext) |
+| 実行環境 | Cloudflare Workers（`@cloudflare/vite-plugin`） |
+| DB | Cloudflare D1 (SQLite) |
+| UI | Tailwind CSS v4 / zod / Server Actions |
+| 管理者認証 | GitHub OAuth + HMAC 署名 Cookie |
+
+`cloudflare.config.ts` が Worker・D1・シークレットの定義です（wrangler.jsonc は使いません）。
+
+## データモデル
+
+```
+venues (会場)
+events (イベント: 名称・種別・会場・開場/開演・チケット・公式URL)
+  └─ appearances (出演=ステージ: 日付・ラベル・持ち時間・SE・会場 ※イベントと違う会場の場合のみ)
+       └─ setlist_items (採用済みセットリスト: 曲順・区分・メモ)
+       └─ setlist_proposals (申請: pending / approved / rejected)
+songs (曲名マスタ: オートコンプリート用。採用・取込時に自動追加)
+```
+
+- `events.event_date` は最初の出演日（一覧の並び順用）。管理者保存時に同期される
+- 複数ステージの例: `Mr.&Ms.BOX!!!`（同日に2回）→ 「1回目」「2回目」、TIF（2日間）→ 「DAY1」「DAY2」
+- 日によって会場が変わるイベント（例: `IDORISE!! FESTIVAL 2026` の DAY2 は WOMBLIVE）は、そのステージに会場を設定できます。イベント詳細に会場が表示され、その会場のページにも出演が載ります
+- 1出演につき採用セットリストは1つ。承認するとそのステージのセットリストが置き換わる
+
+## セットアップ（ローカル開発）
+
+必要: Node.js 20+ / npm
+
+```bash
+npm install
+cp .dev.vars.example .dev.vars   # 中身を編集（下記）
+npm run db:migrate               # ローカル D1 にテーブル作成
+npm run db:seed                  # 任意: 初期データ（曲名・会場・2027/1/12 ワンマン）
+npm run dev                      # http://localhost:3001
+```
+
+`.dev.vars` に設定する変数（`cloudflare.config.ts` で `bindings.secret()` として宣言済み）:
+
+| 変数 | 内容 |
+|---|---|
+| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | GitHub OAuth App の認証情報 |
+| `ADMIN_GITHUB_LOGINS` | 管理者にする GitHub のログイン名（カンマ区切り） |
+| `SESSION_SECRET` | 32文字以上のランダム文字列（セッション Cookie の署名用） |
+| `RATE_LIMIT_SALT` | 別のランダム文字列（申請者の IP をハッシュ化するための塩） |
+
+生成例: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
+
+### GitHub OAuth App の作成
+
+1. https://github.com/settings/developers → **New OAuth App**
+2. Authorization callback URL: `http://localhost:3001/api/auth/callback`（本番は `https://<本番ドメイン>/api/auth/callback`）
+3. 発行された Client ID / Secret を `.dev.vars` に設定
+4. `ADMIN_GITHUB_LOGINS` に自分の GitHub ログイン名を入れる
+
+### 過去セットリストの取込（スプレッドシート）
+
+Google スプレッドシート（閲覧権限があれば URL だけでOK）または xlsx / CSV ファイルから SQL を生成し、D1 に適用します。ブック全体を xlsx として取得するため、**セットリストシートと会場シートの両方**を読みます。
+
+```bash
+# 1) SQL を生成（db/import/<年>-setlists.sql）
+npm run import:sheet -- "https://docs.google.com/spreadsheets/d/<ID>/edit" --year 2026
+#    またはファイルを指定（.xlsx / .csv）
+npm run import:sheet -- ./setlists.xlsx --year 2026
+
+# 2) ローカルに適用（d1_imports テーブルで管理、1回だけ実行される）
+npm run db:import
+```
+
+シートは見出し行で自動認識します。うまくいかない場合は `--sheet` / `--venues-sheet` でシート名を、`--venues` で会場リストの別ファイルや URL を指定してください。
+
+| シート | 見出し | 役割 |
+|---|---|---|
+| セットリストシート | `No.` / `日付` / `ライブ` / `持ち時間` / `曲数` / `SE` / `1`〜`25` | 登録するライブと曲順 |
+| 会場シート | `日付` / `ライブ` / `会場` | 各ライブの会場名 |
+
+取込ルール（`scripts/import-sheet.mjs`）:
+
+- **セットリストシートにある行だけを登録します**。会場シートにしかない行（オフ会・特典会など）は登録しません
+- 会場は会場シートの行と **日付＋ライブ名** で照合して設定します。曖昧な一致は警告として表示します
+- 会場シートにないライブは、イベント名から判別できる分のみ設定します（Spotify O-EAST / KANDA SQUARE HALL / Shibuya LOVEZ）。それ以外は **「会場未確認」** という仮の会場に入るので、管理画面で修正してください
+- 同じイベントでも日によって会場が違う場合（例: DAY2 だけ別会場）は、そのステージに会場を持たせます
+- `MC` 行 / `EN`（アンコール開始）/ `x`（終端）/ `曲名(メモ)` を解析
+- **同名イベントが数日以内に連続する場合は1イベント＋複数ステージ** として登録（同日は「1回目」「2回目」、別日は「DAY1」「DAY2」）
+- `持ち時間` が数値なら持ち時間（分）、`単独` なら出演の備考に記録
+- 会場の都道府県・市区はスクリプト内の `VENUE_LOCATIONS` 表で補完します。表にない会場は空欄になるので、管理画面の会場編集で入力してください
+- 日付・ライブ名が空の行はスキップし、警告として表示します
+
+## デプロイ（Cloudflare Workers）
+
+```bash
+npx cf auth login
+npx cf d1 create --name ranaqura-live-archive-db   # 表示された id を cloudflare.config.ts の DB に設定
+npm run cf:types                                   # 型再生成（任意）
+npm run db:migrate:remote                          # 本番 DB にテーブル作成
+npm run db:seed:remote                             # 任意
+npm run db:import:remote                           # スプレッドシート取込分
+
+# シークレット（対話式で値を入力）
+npx cf workers secrets update GITHUB_CLIENT_ID
+npx cf workers secrets update GITHUB_CLIENT_SECRET
+npx cf workers secrets update ADMIN_GITHUB_LOGINS
+npx cf workers secrets update SESSION_SECRET
+npx cf workers secrets update RATE_LIMIT_SALT
+
+npm run deploy
+```
+
+`cloudflare.config.ts` のプレースホルダー D1 id（`8f1c2a3e-…`）のままではリモート操作は実行できません（誤操作防止）。
+
+## スクリプト
+
+| コマンド | 内容 |
+|---|---|
+| `npm run dev` | 開発サーバー（ローカル D1 は `.cloudflare/state` に保存） |
+| `npm run build` / `npm run start` | 本番ビルド / ローカルプレビュー |
+| `npm run typecheck` | 型チェック |
+| `npm run db:migrate[:remote]` | `migrations/*.sql` を適用 |
+| `npm run db:seed[:remote]` | `db/seed.sql` を1回だけ適用 |
+| `npm run db:import[:remote]` | `db/import/*.sql` を1回だけ適用 |
+| `npm run import:sheet -- <URL or xlsx/csv> [--year YYYY] [--venues <URL or file>]` | スプレッドシート（セットリスト＋会場）から取込 SQL を生成 |
+
+## ディレクトリ
+
+```
+app/                公開ページ (/, /events, /venues, /propose) と管理画面 (/admin/*)、API (/api/auth/*)
+proxy.ts            /admin/* を GitHub OAuth セッションで保護
+components/         UI（ゲームのダイアログ風パネル、セットリスト表示、フォーム）
+lib/                db.ts (D1 クエリ) / session.ts (Cookie 署名) / validation.ts (zod) / format.ts
+migrations/         D1 スキーマ
+db/seed.sql         任意の初期データ / db/import/ に取込 SQL
+scripts/            d1.mjs (cf CLI ラッパー) / import-sheet.mjs (スプレッドシート取込) / xlsx.mjs (依存なしの xlsx 読み取り)
+```
+
+## カスタマイズ
+
+- サイト名・公式リンク・リポジトリURL: `lib/site.ts`
+- 色（メンバーカラー・パステル）: `app/globals.css` の `@theme`
+- 匿名申請のレート制限（既定: 1時間あたり5件/IP）: `lib/rate-limit.ts`
+
+## ライセンス
+
+MIT

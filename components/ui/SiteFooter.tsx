@@ -1,0 +1,33 @@
+import Link from "next/link";
+import { SITE } from "@/lib/site";
+
+export function SiteFooter() {
+  return (
+    <footer className="relative z-10 mt-16 border-t-2 border-white/80 bg-white/50 backdrop-blur-sm">
+      <div className="mx-auto flex max-w-5xl flex-col gap-5 px-4 py-8 text-sm text-ink-soft sm:px-6">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 font-bold text-ink">
+          <span className="pixel text-xs text-ink-soft">OFFICIAL LINKS</span>
+          <a className="hover:text-lav-deep" href={SITE.official.site} target="_blank" rel="noreferrer noopener">
+            公式サイト
+          </a>
+          <a className="hover:text-lav-deep" href={SITE.official.x} target="_blank" rel="noreferrer noopener">
+            公式X
+          </a>
+          <a className="hover:text-lav-deep" href={SITE.official.youtube} target="_blank" rel="noreferrer noopener">
+            YouTube
+          </a>
+          <Link className="hover:text-lav-deep" href={SITE.repoUrl}>
+            GitHub
+          </Link>
+        </div>
+        <p className="text-xs leading-relaxed">
+          このサイトはファンが運営する非公式のデータベースです。掲載情報の正確性は保証されません。
+          セットリストは来場者の申請にもとづき、管理者の承認後に公開されます。
+        </p>
+        <p className="pixel text-xs text-ink-muted">
+          {SITE.greeting} 冒険の旅は今君と始まる — {SITE.name}
+        </p>
+      </div>
+    </footer>
+  );
+}

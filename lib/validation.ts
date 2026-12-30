@@ -1,0 +1,116 @@
+import { z } from "zod";
+import { EVENT_TYPES, SECTIONS, type SetlistItemInput } from "./types";
+
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+const optionalText = (max: number) => z.string().trim().max(max).optional();
+
+// "" (empty form field) must become undefined *before* further checks or coercion,
+// otherwise Number("") === 0 and z.string().url() on "" slip through as errors.
+const emptyable = <T extends z.ZodTypeAny>(schema: T) =>
+  z.preprocess((v) => (v === "" || v == null ? undefined : v), schema.optional());
+
+const timeField = () => emptyable(z.string().regex(TIME_RE, "HH:MM形式で入力してください"));
+
+const urlField = (max = 300) =>
+  emptyable(z.string().trim().max(max, `${max}文字以内で入力してください`).url("正しいURLを入力してください"));
+
+export const setlistItemSchema = z.object({
+  title: z.string().trim().max(100, "曲名は100文字以内で"),
+  section: z.enum(SECTIONS),
+  note: z.string().trim().max(100, "メモは100文字以内で").nullish().transform((v) => v ?? null),
+});
+
+export const proposalSchema = z.object({
+  appearanceId: z.coerce.number().int().positive("ステージを選択してください"),
+  submitterName: optionalText(40),
+  sourceUrl: urlField(),
+  comment: z.string().trim().max(500, "コメントは500文字以内で").optional(),
+  items: z
+    .array(setlistItemSchema)
+    .min(1, "曲を1曲以上追加してください")
+    .max(80, "1申請につき80行までです"),
+});
+
+export const venueSchema = z.object({
+  name: z.string().trim().min(1, "会場名を入力してください").max(80, "80文字以内で"),
+  kana: optionalText(80),
+  prefecture: optionalText(20),
+  city: optionalText(40),
+  address: optionalText(120),
+  capacity: emptyable(z.coerce.number().int().min(0).max(1000000)),
+  url: urlField(),
+  note: z.string().trim().max(500, "500文字以内で").optional(),
+});
+
+export const appearanceSchema = z.object({
+  id: emptyable(z.coerce.number().int().positive()),
+  label: optionalText(40),
+  date: z.string().regex(DATE_RE, "日付を入力してください"),
+  stageStart: timeField(),
+  stageEnd: timeField(),
+  stageMinutes: emptyable(z.coerce.number().int().min(1).max(600)),
+  usesSe: z.boolean().optional(),
+  note: optionalText(300),
+  venueId: emptyable(z.coerce.number().int().positive()),
+  items: z.array(setlistItemSchema).max(120, "セットリストは120行までです").optional(),
+  clear: z.boolean().optional(),
+});
+
+export const eventSchema = z.object({
+  title: z.string().trim().min(1, "イベント名を入力してください").max(120, "120文字以内で"),
+  eventType: z.enum(EVENT_TYPES),
+  openTime: timeField(),
+  startTime: timeField(),
+  venueId: z.coerce.number().int().positive("会場を選択してください"),
+  ticketPrice: optionalText(80),
+  officialUrl: urlField(),
+  note: z.string().trim().max(1000, "1000文字以内で").optional(),
+  appearances: z.array(appearanceSchema).min(1, "出演を1つ以上登録してください").max(30, "出演は30件までです"),
+});
+
+export const reviewNoteSchema = z.string().trim().max(300, "300文字以内で").optional();
+
+export type ProposalFormValues = z.infer<typeof proposalSchema>;
+export type VenueFormValues = z.infer<typeof venueSchema>;
+export type EventFormValues = z.infer<typeof eventSchema>;
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * Turns `items[i][title|section|note]` fields into rows, dropping rows with no title
+ * (MC rows may be title-less). `prefix` may be nested, e.g. "apps[2][items]".
+ */
+export function rowsFromForm(formData: FormData, prefix = "items"): SetlistItemInput[] {
+  const re = new RegExp(`^${escapeRe(prefix)}\\[(\\d+)\\]\\[title\\]$`);
+  const indices = new Set<number>();
+  for (const key of formData.keys()) {
+    const m = re.exec(key);
+    if (m) indices.add(Number(m[1]));
+  }
+  const rows = [...indices]
+    .sort((a, b) => a - b)
+    .map((i) => ({
+      title: String(formData.get(`${prefix}[${i}][title]`) ?? "").trim(),
+      section: String(formData.get(`${prefix}[${i}][section]`) ?? "main"),
+      note: String(formData.get(`${prefix}[${i}][note]`) ?? "").trim(),
+    }));
+  return rows
+    .filter((r) => r.title || r.section === "mc")
+    .map((r) => ({
+      title: r.title,
+      section: (SECTIONS as readonly string[]).includes(r.section) ? (r.section as SetlistItemInput["section"]) : "main",
+      note: r.note || null,
+    }));
+}
+
+/** zod issues → { fieldPath: message } for inline error display. */
+export function fieldErrors(error: z.ZodError): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const issue of error.issues) {
+    const key = issue.path.join(".") || "_";
+    if (!(key in out)) out[key] = issue.message;
+  }
+  return out;
+}

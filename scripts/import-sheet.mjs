@@ -1,0 +1,449 @@
+// Imports past setlists (+ venues) from the fan-maintained Google Spreadsheet and generates a SQL file.
+//
+//   node scripts/import-sheet.mjs <xlsx | csv | google-sheets-url> [--year 2026] [--out db/import/2026-setlists.sql]
+//                                   [--venues <xlsx | csv | url>] [--sheet NAME] [--venues-sheet NAME]
+//   npm run db:import              # apply the generated file to the local D1 (tracked in d1_imports)
+//   npm run db:import -- --remote  # apply to production
+//
+// Setlist sheet (header row containing "No." in the 2nd column):
+//   No. | 日付 | ライブ | 持ち時間 (minutes | 単独 | "") | 曲数 | SE (〇/×) | 1 … 25 (song order)
+// Song cells: "MC" = MC row, "EN" = encore starts, "x" = end, "曲名(メモ)" = note.
+// Rows that share an event name and are within a few days become one event with several appearances.
+//
+// Venue sheet (optional, same workbook unless --venues is given; header rows containing 日付 / ライブ / 会場):
+//   日付 | ライブ | 会場 | …   — per-date venue names. Records of the setlist sheet are matched by
+// date + name; events that only exist in the venue sheet are NOT registered.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { basename, dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { readXlsx } from "./xlsx.mjs";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const [source, ...flags] = process.argv.slice(2);
+if (!source) {
+  console.error(
+    "usage: node scripts/import-sheet.mjs <xlsx | csv | google-sheets-url> [--year YYYY] [--out file.sql] [--venues <xlsx | csv | url>] [--sheet NAME] [--venues-sheet NAME]",
+  );
+  process.exit(1);
+}
+const flag = (name, fallback) => {
+  const i = flags.indexOf(name);
+  return i >= 0 ? flags[i + 1] : fallback;
+};
+const year = Number(flag("--year", String(new Date().getFullYear())));
+const outPath = resolve(root, flag("--out", `db/import/${year}-setlists.sql`));
+const GROUP_DAYS = 3; // same event name within this many days = one event, several stages
+
+/* ---------- load ---------- */
+
+/** RFC 4180 parser (double quotes, embedded newlines). */
+function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let cell = "";
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') {
+          cell += '"';
+          i++;
+        } else quoted = false;
+      } else cell += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ",") {
+      row.push(cell);
+      cell = "";
+    } else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = "";
+    } else cell += ch;
+  }
+  if (cell !== "" || row.length) {
+    row.push(cell);
+    rows.push(row);
+  }
+  return rows;
+}
+
+const isZip = (buf) => buf.subarray(0, 2).toString("latin1") === "PK";
+const asSheets = (buf, name) => (isZip(buf) ? readXlsx(buf) : [{ name, rows: parseCsv(buf.toString("utf8").replace(/^\uFEFF/, "")) }]);
+
+/** Google Sheets URLs are fetched as a whole workbook (xlsx): single-sheet CSV exports need a login for link-shared files. */
+async function loadSheets(src) {
+  if (!/^https?:\/\//.test(src)) return asSheets(readFileSync(resolve(src)), basename(src));
+  const id = src.match(/\/d\/([^/]+)/)?.[1];
+  if (!id && !src.includes("/export?")) throw new Error(`cannot find the spreadsheet id in ${src}`);
+  const url = src.includes("/export?") ? src : `https://docs.google.com/spreadsheets/d/${id}/export?format=xlsx`;
+  const res = await fetch(url, { redirect: "follow" });
+  if (!res.ok) throw new Error(`download failed: HTTP ${res.status} (${url})`);
+  return asSheets(Buffer.from(await res.arrayBuffer()), "sheet1");
+}
+
+const pad2 = (n) => String(n).padStart(2, "0");
+/** "1/3" (with --year), "2026-01-03", "2026/1/3" or an Excel serial number (xlsx date cells). */
+function parseDate(cell, fallbackYear) {
+  const s = cell.trim();
+  if (/^\d+$/.test(s) && Number(s) >= 30000) {
+    return new Date(Date.UTC(1899, 11, 30) + Number(s) * 86400000).toISOString().slice(0, 10);
+  }
+  let m = /^(\d{1,2})\/(\d{1,2})$/.exec(s);
+  if (m) return `${fallbackYear}-${pad2(m[1])}-${pad2(m[2])}`;
+  m = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/.exec(s);
+  return m ? `${m[1]}-${pad2(m[2])}-${pad2(m[3])}` : null;
+}
+
+const warnings = [];
+
+/* ---------- parse the setlist sheet ---------- */
+
+const sheets = await loadSheets(source);
+const isSetlistSheet = (s) => s.rows.some((r) => r[1]?.trim() === "No.");
+const pickSheet = (list, wanted, accept, what) => {
+  if (wanted) {
+    const s = list.find((x) => x.name === wanted);
+    if (!s) throw new Error(`${what} sheet "${wanted}" was not found; available: ${list.map((x) => x.name).join(", ")}`);
+    return s;
+  }
+  const s = list.find(accept);
+  if (!s) throw new Error(`${what} sheet was not found in: ${list.map((x) => x.name).join(", ")}`);
+  return s;
+};
+const setlistSheet = pickSheet(sheets, flag("--sheet"), isSetlistSheet, "setlist");
+
+const rows = setlistSheet.rows;
+const headerIndex = rows.findIndex((r) => r[1]?.trim() === "No.");
+const header = rows[headerIndex];
+const col = (name) => header.findIndex((h) => h.trim() === name);
+const C = { no: 1, date: col("日付"), name: col("ライブ"), time: col("持ち時間"), count: col("曲数"), se: col("SE") };
+const songCols = header.map((h, i) => (/^\d+$/.test(h.trim()) ? i : -1)).filter((i) => i >= 0);
+if (C.date < 0 || C.name < 0 || songCols.length === 0) {
+  throw new Error(`unexpected header: ${header.slice(0, 35).join(" | ")}`);
+}
+
+const records = [];
+for (const row of rows.slice(headerIndex + 1)) {
+  const no = Number((row[C.no] ?? "").trim());
+  if (!Number.isInteger(no) || no <= 0) continue;
+  const rawDate = (row[C.date] ?? "").trim();
+  const date = parseDate(rawDate, year);
+  const name = (row[C.name] ?? "").trim().replace(/\s+/g, " ");
+  const time = (row[C.time] ?? "").trim();
+  const declared = Number((row[C.count] ?? "").trim());
+  const se = (row[C.se] ?? "").trim();
+
+  if (!rawDate && !name) {
+    if (songCols.some((i) => (row[i] ?? "").trim())) warnings.push(`No.${no}: setlist present but 日付/ライブ are empty — skipped`);
+    continue;
+  }
+  if (!date) {
+    warnings.push(`No.${no}: unreadable 日付 "${rawDate}" — skipped`);
+    continue;
+  }
+
+  let section = "main";
+  let encores = 0;
+  const items = [];
+  for (const i of songCols) {
+    const cell = (row[i] ?? "").trim();
+    if (!cell) continue;
+    if (/^(x|×)$/i.test(cell)) break;
+    if (/^MC$/i.test(cell)) {
+      items.push({ title: "", section: "mc", note: null });
+      continue;
+    }
+    if (/^E\.?N\.?$/i.test(cell)) {
+      encores += 1;
+      section = encores >= 2 ? "double_encore" : "encore";
+      continue;
+    }
+    const annotated = cell.match(/^(.+?)\s*[（(]([^（）()]+)[）)]\s*$/);
+    if (annotated) items.push({ title: annotated[1].trim(), section, note: annotated[2].trim() });
+    else items.push({ title: cell, section, note: null });
+  }
+  const songs = items.filter((it) => it.section !== "mc").length;
+  if (Number.isFinite(declared) && declared > 0 && songs !== declared) {
+    warnings.push(`No.${no} ${date} ${name}: 曲数=${declared} but ${songs} songs parsed`);
+  }
+  records.push({ no, date, name, time, se, items, venue: null, match: null });
+}
+
+/* ---------- parse the venue sheet and attach venues ---------- */
+
+function parseVenueSheet(sheet) {
+  const entries = [];
+  let columns = null;
+  for (const row of sheet.rows) {
+    const dateCol = row.findIndex((c) => c.trim() === "日付");
+    const nameCol = dateCol < 0 ? -1 : row.findIndex((c, i) => i > dateCol && c.trim() === "ライブ");
+    const venueCol = nameCol < 0 ? -1 : row.findIndex((c, i) => i > nameCol && c.trim() === "会場");
+    if (venueCol >= 0) {
+      columns = { date: dateCol, name: nameCol, venue: venueCol };
+      continue;
+    }
+    if (!columns) continue;
+    const date = parseDate(row[columns.date] ?? "", year);
+    const name = (row[columns.name] ?? "").trim().replace(/\s+/g, " ");
+    const venue = (row[columns.venue] ?? "").trim();
+    if (date && name && venue) entries.push({ date, name, venue });
+  }
+  return entries;
+}
+
+/** Case / width / punctuation insensitive comparison key for event names. */
+const norm = (s) =>
+  s
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/\s+/g, "")
+    .replace(/[!！?？'’`´]/g, "")
+    .replace(/[（(\[【「『{]/g, "(")
+    .replace(/[）)\]】」』}]/g, ")");
+
+let venueEntries = [];
+const venueOnly = [];
+if (flag("--venues") ?? sheets.some((s) => s !== setlistSheet && parseVenueSheet(s).length > 0)) {
+  const venueSheets = flag("--venues") ? await loadSheets(flag("--venues")) : sheets;
+  const venueSheet = pickSheet(
+    venueSheets,
+    flag("--venues-sheet"),
+    (s) => parseVenueSheet(s).length > 0,
+    "venue",
+  );
+  venueEntries = parseVenueSheet(venueSheet);
+  console.log(`venue sheet: "${venueSheet.name}" — ${venueEntries.length} entries`);
+
+  const used = new Set();
+  for (const rec of records) {
+    const key = norm(rec.name);
+    const sameDay = venueEntries.filter((e) => e.date === rec.date);
+    let hit = sameDay.find((e) => norm(e.name) === key);
+    let kind = "exact";
+    if (!hit) {
+      const fuzzy = sameDay.filter((e) => {
+        const k = norm(e.name);
+        return k.length >= 4 && (k.includes(key) || key.includes(k));
+      });
+      const venues = [...new Set(fuzzy.map((e) => e.venue))];
+      if (venues.length === 1) {
+        hit = fuzzy[0];
+        kind = "similar name";
+      } else {
+        const byName = venueEntries.filter((e) => norm(e.name) === key);
+        const named = [...new Set(byName.map((e) => e.venue))];
+        if (named.length === 1) {
+          hit = byName[0];
+          kind = "name only";
+        }
+      }
+    }
+    if (hit) {
+      rec.venue = hit.venue;
+      rec.match = kind;
+      used.add(hit);
+      if (kind !== "exact") warnings.push(`No.${rec.no} ${rec.date} ${rec.name}: matched "${hit.name}" by ${kind} → ${hit.venue}`);
+    }
+  }
+  for (const e of venueEntries) {
+    if (!used.has(e)) venueOnly.push(`${e.date} ${e.name} @ ${e.venue}`);
+  }
+} else {
+  console.log("venue sheet: none — falling back to venue names found in event titles");
+}
+
+/* ---------- group into events → appearances ---------- */
+
+const groups = [];
+for (const rec of records) {
+  const last = groups.at(-1);
+  const sameEvent =
+    last && last.name === rec.name && (Date.parse(rec.date) - Date.parse(last.records.at(-1).date)) / 86400000 <= GROUP_DAYS;
+  if (sameEvent) last.records.push(rec);
+  else groups.push({ name: rec.name, records: [rec] });
+}
+
+/* ---------- classify ---------- */
+
+/** Venues that can be told from the event title when the venue sheet has no entry. */
+const VENUE_RULES = [/Spotify O-EAST/i, /KANDA SQUARE HALL/i, /Shibuya LOVEZ/i].map((re) => ({
+  re,
+  name: re.source.replace(/\\/g, ""),
+}));
+const UNKNOWN_VENUE = { name: "会場未確認", prefecture: null, city: null, note: "取込時に会場情報がなかったイベントです。管理画面で修正してください。" };
+/** Prefecture / city of venues (the venue sheet only carries names). Unknown ones stay empty for the admin to fill in. */
+const VENUE_LOCATIONS = {
+  "Spotify O-EAST": ["東京都", "渋谷区"], "Spotify O-WEST": ["東京都", "渋谷区"], "Spotify O-nest": ["東京都", "渋谷区"],
+  "Spotify O-Crest": ["東京都", "渋谷区"], "duo MUSIC EXCHANGE": ["東京都", "渋谷区"], "club asia": ["東京都", "渋谷区"],
+  harevutai: ["東京都", "渋谷区"], "Veats SHIBUYA": ["東京都", "渋谷区"], "Shibuya LOVEZ": ["東京都", "渋谷区"],
+  WOMBLIVE: ["東京都", "渋谷区"], 代官山UNIT: ["東京都", "渋谷区"], "SHIBUYA WWW": ["東京都", "渋谷区"],
+  "SHIBUYA WWWX": ["東京都", "渋谷区"], "SHIBUYA PLEASURE PLEASURE": ["東京都", "渋谷区"], 渋谷音楽堂: ["東京都", "渋谷区"],
+  渋谷近未来会館: ["東京都", "渋谷区"], "渋谷CLUB QUATTRO": ["東京都", "渋谷区"], 渋谷ストリームホール: ["東京都", "渋谷区"],
+  "shibuya eggman": ["東京都", "渋谷区"], "STAR LOUNGE": ["東京都", "渋谷区"], LIQUIDROOM: ["東京都", "渋谷区"],
+  ベルサール渋谷: ["東京都", "渋谷区"], 原宿ストロボカフェ: ["東京都", "渋谷区"], 下北沢シャングリラ: ["東京都", "世田谷区"],
+  "KANDA SQUARE HALL": ["東京都", "千代田区"], ベルサール秋葉原: ["東京都", "千代田区"], "Zepp Shinjuku": ["東京都", "新宿区"],
+  "歌舞伎町タワー タワーステージ": ["東京都", "新宿区"], 新宿LOFT: ["東京都", "新宿区"], 新宿WALLY: ["東京都", "新宿区"],
+  "EX THEATER ROPPONGI": ["東京都", "港区"], 品川ステラボール: ["東京都", "港区"], 品川インターシティホール: ["東京都", "港区"],
+  "白金高輪SELENE b2": ["東京都", "港区"], "GARDEN新木場FACTORY": ["東京都", "江東区"], "Zepp Divercity": ["東京都", "江東区"],
+  お台場青海地区P区画: ["東京都", "江東区"], お台場青海地区R区画: ["東京都", "江東区"], TFTホール: ["東京都", "江東区"],
+  // ダイバーシティ東京プラザ 2F（タワレコ mini ダイバーシティ東京プラザ店）— 2026-06-07 リリイベ
+  フェスティバル広場: ["東京都", "江東区"],
+  豊洲PIT: ["東京都", "江東区"], "東京キネマ倶楽部": ["東京都", "豊島区"], "Music Restaurant APEXIA": ["東京都", "豊島区"],
+  "大塚FUTURE:": ["東京都", "豊島区"], ラクーアガーデンステージ: ["東京都", "豊島区"], 日暮里ネコシアター: ["東京都", "荒川区"],
+  "赤羽ReNY alpha": ["東京都", "北区"], "Zepp Haneda": ["東京都", "大田区"], 五反田BLAZE: ["東京都", "品川区"],
+  町田市立総合体育館: ["東京都", "町田市"], 代々木公園特設ステージ: ["東京都", "渋谷区"],
+  "LaLa arena TOKYO-BAY": ["千葉県", "船橋市"], "幕張メッセ 7-8ホール": ["千葉県", "千葉市"], 海浜幕張公園: ["千葉県", "千葉市"],
+  稲毛海浜公園野外音楽堂: ["千葉県", "千葉市"], "SUPERNOVA KAWASAKI": ["神奈川県", "川崎市"], 横浜1000CLUB: ["神奈川県", "横浜市"],
+  "KT Zepp Yokohama": ["神奈川県", "横浜市"], 三崎公園野外音楽堂: ["神奈川県", "横須賀市"],
+  "HEAVEN'S ROCK さいたま新都心 VJ-3": ["埼玉県", "さいたま市"], 埼玉スタジアム2002野外特設会場: ["埼玉県", "さいたま市"],
+  群馬会館: ["群馬県", "前橋市"], 山中湖交流プラザきらら: ["山梨県", "南都留郡山中湖村"], 安平町ときわ公園: ["北海道", "安平郡安平町"],
+  "SYNC north": ["北海道", "札幌市"], アメリカ村BEYOND: ["大阪府", "大阪市"], "FAN J twice": ["大阪府", "大阪市"],
+  "LIVE SQUARE 2nd LINE": ["大阪府", "大阪市"], "KYOTO MUSE": ["京都府", "京都市"], "Electric Lady Land": ["愛知県", "名古屋市"],
+  "ell.FITS ALL": ["愛知県", "名古屋市"], DIVA: ["愛知県", "名古屋市"], "X-HALL": ["愛知県", "名古屋市"],
+  "DIAMOND HALL": ["愛知県", "名古屋市"], "RAD NINE": ["愛知県", "名古屋市"], "NAGOYA ReNY Limited": ["愛知県", "名古屋市"],
+  "Aichi Sky Expo": ["愛知県", "常滑市"],
+};
+
+const eventTypeOf = (rec) => {
+  if (rec.time === "単独" || /単独|ワンマン|one-man|Anniversary/i.test(rec.name)) return "one_man";
+  if (/ツアー|tour/i.test(rec.name)) return "tour";
+  if (/FES|FESTIVAL|フェス|祭/i.test(rec.name)) return "fes";
+  return "joint";
+};
+
+const q = (v) => (v === null || v === undefined ? "NULL" : `'${String(v).replaceAll("'", "''")}'`);
+
+const venueOf = (name) => {
+  if (!name) return UNKNOWN_VENUE;
+  const [prefecture, city] = VENUE_LOCATIONS[name] ?? [];
+  return { name, prefecture: prefecture ?? null, city: city ?? null, note: null };
+};
+const titleVenue = (title) => VENUE_RULES.find((r) => r.re.test(title))?.name ?? null;
+
+const venuesNeeded = new Map();
+const events = [];
+const appearances = [];
+const setlistRows = [];
+let EVENT_ID = 1000;
+let APP_ID = 10000;
+
+for (const group of groups) {
+  const first = group.records[0];
+  // The event's venue is the venue of its first stage; stages at another venue carry their own venue_id.
+  const venueName = group.records.find((r) => r.venue)?.venue ?? titleVenue(group.name);
+  const venue = venueOf(venueName);
+  venuesNeeded.set(venue.name, venue);
+  const eventId = ++EVENT_ID;
+  const dates = [...new Set(group.records.map((r) => r.date))];
+  events.push({
+    id: eventId,
+    title: group.name,
+    type: eventTypeOf(first),
+    date: [...group.records.map((r) => r.date)].sort()[0],
+    venue: venue.name,
+  });
+
+  group.records.forEach((rec, i) => {
+    const multiple = group.records.length > 1;
+    const label = !multiple ? null : dates.length === 1 ? `${i + 1}回目` : `DAY${i + 1}`;
+    const minutes = /^\d+$/.test(rec.time) ? Number(rec.time) : null;
+    const note = rec.time && minutes === null ? `持ち時間: ${rec.time}` : null;
+    let stageVenue = null;
+    if (rec.venue && rec.venue !== venue.name) {
+      stageVenue = rec.venue;
+      venuesNeeded.set(stageVenue, venueOf(stageVenue));
+    }
+    const appId = ++APP_ID;
+    appearances.push({
+      id: appId,
+      event_id: eventId,
+      position: i,
+      label,
+      date: rec.date,
+      stage_minutes: minutes,
+      uses_se: rec.se === "〇" ? 1 : rec.se === "×" ? 0 : null,
+      note,
+      stage_venue: stageVenue,
+      source_no: rec.no,
+    });
+    rec.items.forEach((item, position) => setlistRows.push({ appId, position, ...item }));
+  });
+}
+
+/* ---------- emit SQL ---------- */
+
+const lines = [];
+lines.push(`-- Generated by scripts/import-sheet.mjs on ${new Date().toISOString().slice(0, 10)}`);
+lines.push(`-- Source: ${source}`);
+lines.push(`-- Year: ${year}  —  events: ${events.length}, appearances: ${appearances.length}, setlist rows: ${setlistRows.length}`);
+lines.push("-- Apply with: npm run db:import  (local)  /  npm run db:import -- --remote  (production)");
+lines.push("-- Ids are explicit (events from 1000, appearances from 10000) so the file is reproducible.");
+lines.push("");
+lines.push("-- venues that do not exist yet (prefecture / city only where known)");
+for (const v of venuesNeeded.values()) {
+  lines.push(
+    `INSERT INTO venues (name, prefecture, city, note)\nSELECT ${q(v.name)}, ${q(v.prefecture)}, ${q(v.city)}, ${q(v.note ?? null)}\nWHERE NOT EXISTS (SELECT 1 FROM venues WHERE name = ${q(v.name)});`,
+  );
+}
+lines.push("");
+lines.push("-- events (venue resolved by name)");
+for (const e of events) {
+  lines.push(
+    `INSERT INTO events (id, title, event_type, event_date, venue_id)\nSELECT ${e.id}, ${q(e.title)}, ${q(e.type)}, ${q(e.date)}, (SELECT id FROM venues WHERE name = ${q(e.venue)});`,
+  );
+}
+lines.push("");
+lines.push("-- appearances (one per stage / day; venue_id only when the stage is at another venue than the event)");
+for (const a of appearances) {
+  const venueId = a.stage_venue ? `(SELECT id FROM venues WHERE name = ${q(a.stage_venue)})` : "NULL";
+  lines.push(
+    `INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)\nVALUES (${a.id}, ${a.event_id}, ${a.position}, ${q(a.label)}, ${q(a.date)}, ${a.stage_minutes ?? "NULL"}, ${a.uses_se ?? "NULL"}, ${q(a.note)}, ${venueId});`,
+  );
+}
+lines.push("");
+lines.push("-- setlist rows");
+const chunk = 200;
+for (let i = 0; i < setlistRows.length; i += chunk) {
+  const values = setlistRows
+    .slice(i, i + chunk)
+    .map((r) => `(${r.appId}, ${r.position}, ${q(r.title)}, ${q(r.section)}, ${q(r.note)})`);
+  lines.push(`INSERT INTO setlist_items (appearance_id, position, title, section, note)\nVALUES\n${values.join(",\n")};`);
+}
+lines.push("");
+lines.push("-- song master");
+const titles = [...new Set(setlistRows.filter((r) => r.section !== "mc" && r.title).map((r) => r.title))].sort();
+for (let i = 0; i < titles.length; i += chunk) {
+  lines.push(`INSERT INTO songs (title) VALUES\n${titles.slice(i, i + chunk).map((t) => `(${q(t)})`).join(",\n")}\nON CONFLICT(title) DO NOTHING;`);
+}
+lines.push("");
+
+mkdirSync(dirname(outPath), { recursive: true });
+writeFileSync(outPath, lines.join("\n"), "utf8");
+
+/* ---------- report ---------- */
+
+const multi = groups.filter((g) => g.records.length > 1);
+const unknown = events.filter((e) => e.venue === UNKNOWN_VENUE.name);
+const staged = appearances.filter((a) => a.stage_venue);
+const typeCounts = events.reduce((acc, e) => ((acc[e.type] = (acc[e.type] ?? 0) + 1), acc), {});
+const matchKinds = records.reduce((acc, r) => ((acc[r.match ?? "none"] = (acc[r.match ?? "none"] ?? 0) + 1), acc), {});
+console.log(`setlist sheet: "${setlistSheet.name}"`);
+console.log(`year ${year}: ${records.length} records → ${events.length} events, ${appearances.length} appearances, ${setlistRows.length} setlist rows, ${titles.length} unique songs`);
+console.log(`venue matches: ${Object.entries(matchKinds).map(([k, v]) => `${k}=${v}`).join(" ")}`);
+console.log(`event types: ${Object.entries(typeCounts).map(([k, v]) => `${k}=${v}`).join(" ")}`);
+console.log(`events with several stages: ${multi.length}`);
+for (const g of multi) console.log(`  - ${g.name}: ${g.records.map((r) => r.date.slice(5)).join(", ")}`);
+console.log(`stages at another venue than their event: ${staged.length}`);
+for (const a of staged) console.log(`  - ${events.find((e) => e.id === a.event_id).title} ${a.date.slice(5)} ${a.label ?? ""} @ ${a.stage_venue}`);
+console.log(`venues used: ${venuesNeeded.size} (without prefecture: ${[...venuesNeeded.values()].filter((v) => !v.prefecture).map((v) => v.name).join(", ") || "none"})`);
+console.log(`events placed in "${UNKNOWN_VENUE.name}": ${unknown.length}${unknown.length ? " → " + unknown.map((e) => `${e.date.slice(5)} ${e.title}`).join(", ") : ""}`);
+console.log(`venue sheet only (not registered): ${venueOnly.length}`);
+for (const line of venueOnly) console.log(`  - ${line}`);
+console.log(`wrote ${outPath}`);
+if (warnings.length) {
+  console.log(`\nwarnings (${warnings.length}):`);
+  for (const w of warnings) console.log(`  ! ${w}`);
+}

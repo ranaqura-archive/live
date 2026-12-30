@@ -1,0 +1,20 @@
+node_modules
+.env*
+.next
+next-env.d.ts
+/dist/
+.vinext/
+.cloudflare/
+
+# local secrets
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+
+# editor / OS
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.zcode/
+*.tsbuildinfo

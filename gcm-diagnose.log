@@ -1,0 +1,196 @@
+﻿Diagnose log at 2026-12-30T17:13:45Z
+
+AppPath: C:\Users\k.yamaguchi\.zcode\tools\mingit64\ucrt64\bin\git-credential-manager.exe
+InstallDir: C:\Users\k.yamaguchi\.zcode\tools\mingit64\ucrt64\bin\
+Version: 3.1.0+5c25c980e233961639704b4201a1e0e0e8a32326
+
+------------
+Diagnostic: Environment
+Outcome: Success
+Log:
+OSType: Windows
+OSVersion: 10.0.26300.0
+Reading environment variables
+Variables:
+PROCESSOR_IDENTIFIER=Intel64 Family 6 Model 154 Stepping 4, GenuineIntel
+COR_PROFILER={B74E4EB1-99CB-4B76-AF5F-2A0A973DC9A9}
+ZCODE_OFFICIAL_ENDPOINT_TOKEN=23jkn3uzh-Rei7ZMgUxq_Pz8Jermc-dG5gXs2Aj-904
+ZCODE_GEN_UI_OUTPUT_ROOT=C:\Users\k.yamaguchi\.zcode\v2\visualizations
+PATHEXT=.COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC
+ZCODE_APP_VERSION=4.1.2
+LOGONSERVER=\\SERVER3
+HOMEDRIVE=C:
+ZCODE_PROCESS_LABEL=local-1
+COLORTERM=truecolor
+EFC_14196_1592913036=1
+PUBLIC=C:\Users\Public
+ZCODE_CLIENT_LANGUAGE=ja-JP
+ZAI_OAUTH_ORIGIN=https://chat.z.ai
+ZAI_OAUTH_CLIENT_ID=client_P8X5CMWmlaRO9gyO-KSqtg
+ZCODE_DESKTOP_CONTEXT_PROMPT_ENABLED=1
+GIT_TRACE2_PARENT_SID=8944ada6-8595-4aa0-b903-46e19c6a5409
+PLINK_PROTOCOL=ssh
+PATH=C:/Users/k.yamaguchi/.zcode/tools/mingit64/ucrt64/libexec/git-core;C:\Users\k.yamaguchi\.zcode\tools\mingit64\ucrt64\bin;C:\Users\k.yamaguchi\.zcode\tools\mingit64\usr\bin;C:\Users\k.yamaguchi\bin;C:\Users\k.yamaguchi\.zcode\preinstalled-tools\production\bin;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\BizRobo DesignStudio 11.5.0.5\bin;C:\Users\k.yamaguchi\AppData\Local\Programs\Python\Python312\Scripts\;C:\Users\k.yamaguchi\AppData\Local\Programs\Python\Python312\;C:\Users\k.yamaguchi\AppData\Local\Programs\Python\Launcher\;C:\Users\k.yamaguchi\AppData\Local\Microsoft\WindowsApps;C:\Users\k.yamaguchi\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\k.yamaguchi\AppData\Local\Google\Cloud SDK\google-cloud-sdk\bin;C:\Users\k.yamaguchi\AppData\Local\Microsoft\WinGet\Packages\DenoLand.Deno_Microsoft.Winget.Source_8wekyb3d8bbwe;C:\Users\k.yamaguchi\AppData\Local\Microsoft\WinGet\Packages\yt-dlp.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-N-125875-g5d4d3bdc61-win64-gpl\bin;C:\Users\k.yamaguchi\AppData\Local\Microsoft\WinGet\Packages\yt-dlp.yt-dlp_Microsoft.Winget.Source_8wekyb3d8bbwe;C:\Users\k.yamaguchi\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-9.0.2-full_build\bin;C:\Users\k.yamaguchi\AppData\Local\Microsoft\WinGet\Packages\aria2.aria2_Microsoft.Winget.Source_8wekyb3d8bbwe\aria2-1.37.0-win-64bit-build1;C:\Users\k.yamaguchi\AppData\Local\Programs\ZCode\resources\tools\ripgrep;C:\Users\k.yamaguchi\AppData\Local\Programs\ZCode\resources\tools\ugrep
+ComSpec=C:\WINDOWS\system32\cmd.exe
+FPS_BROWSER_USER_PROFILE_STRING=Default
+DriverData=C:\Windows\System32\Drivers\DriverData
+OneDrive=C:\Users\k.yamaguchi\OneDrive - RPAホールディングス株式会社
+ZES_ENABLE_SYSMAN=1
+PYTHONIOENCODING=utf-8
+ZCODE_SESSION_ID=sess_ce90e16a-832e-49ea-b6cb-bf116e1f9a02
+MSYSTEM=UCRT64
+EFC_14196_344590478=1
+USERDOMAIN_ROAMINGPROFILE=OPEN
+ProgramFiles=C:\Program Files
+TMPDIR=C:\Users\K1BF0~1.YAM\AppData\Local\Temp
+ALLUSERSPROFILE=C:\ProgramData
+PROCESSOR_LEVEL=6
+TEMP=C:\Users\K1BF0~1.YAM\AppData\Local\Temp
+ZCODE_PROJECT_DIR=C:\Users\k.yamaguchi\.zcode\workspace\draft-c64cb39d-f1c9-4489-bec2-6fb7b6a518f2
+ZCODE_PERSONAL_PROVIDER_CONFIG_FILE=C:\Users\k.yamaguchi\.zcode\v2\provider_config.json
+PSModulePath=C:\Program Files\WindowsPowerShell\Modules;C:\WINDOWS\system32\WindowsPowerShell\v1.0\Modules
+OS=Windows_NT
+CHROME_CRASHPAD_PIPE_NAME=\\.\pipe\crashpad_22800_IRYEFWMXIRPQXQOH
+PROMPT=$P$G
+ZCODE_RUNTIME_ENV=production
+APPDATA=C:\Users\k.yamaguchi\AppData\Roaming
+EFC_14196_2946480783=1
+ZAI_BUSINESS_BASE_URL=https://api.z.ai
+USERPROFILE=C:\Users\k.yamaguchi
+NUMBER_OF_PROCESSORS=12
+USERDOMAIN=OPEN
+HOME=C:\Users\k.yamaguchi
+windir=C:\WINDOWS
+SystemRoot=C:\WINDOWS
+ZCODE_UGREP_BINARY=C:\Users\k.yamaguchi\AppData\Local\Programs\ZCode\resources\tools\ugrep\ugrep.exe
+ZCODE_ENV=production
+FPS_BROWSER_APP_PROFILE_STRING=Internet Explorer
+PYTHONUTF8=1
+ProgramFiles(x86)=C:\Program Files (x86)
+ZCODE_OFFICIAL_ENDPOINT=\\.\pipe\zcode-official-25556-a62262944bafe07f
+GIT_EXEC_PATH=C:/Users/k.yamaguchi/.zcode/tools/mingit64/ucrt64/libexec/git-core
+EFC_14196_1262719628=1
+LC_CTYPE=C.UTF-8
+ZCODE_BUILD_COMMIT_ID=1452eca4
+USERNAME=k.yamaguchi
+ZCODE_BUILTIN_PROVIDER_CONFIG_FILE=C:\Users\k.yamaguchi\.zcode\v2\runtime\provider\windows-x86_64\4.1.2\endpoint-78d7c3bef4024722642626fe3669a799\zcode-builtin.json
+PROCESSOR_ARCHITECTURE=AMD64
+TMP=C:\Users\K1BF0~1.YAM\AppData\Local\Temp
+ZCODE_BASE_URL=https://zcode.z.ai
+ZCODE_CUA_WIN_HELPER_RECIPE={"command":"C:\\Users\\k.yamaguchi\\AppData\\Local\\Programs\\ZCode\\ZCode.exe","entryPath":"C:\\Users\\k.yamaguchi\\AppData\\Local\\Programs\\ZCode\\resources\\tools\\cua-helper\\dist\\windows-helper.js","root":"C:\\Users\\k.yamaguchi\\AppData\\Local\\Programs\\ZCode\\resources\\tools\\cua-helper","addonPath":"C:\\Users\\k.yamaguchi\\AppData\\Local\\Programs\\ZCode\\resources\\tools\\cua-helper\\build\\Release\\ax_native.node","commandEnv":{"ELECTRON_RUN_AS_NODE":"1"},"hostPid":5620}
+SystemDrive=C:
+COR_ENABLE_PROFILING=1
+CommonProgramFiles=C:\Program Files\Common Files
+CLAUDE_PROJECT_DIR=C:\Users\k.yamaguchi\.zcode\workspace\draft-c64cb39d-f1c9-4489-bec2-6fb7b6a518f2
+EFC_14196_3789132940=1
+ZCODE_PREINSTALLED_TOOLS_AVAILABLE=1
+ZCODE_RG_BINARY=C:\Users\k.yamaguchi\AppData\Local\Programs\ZCode\resources\tools\ripgrep\rg.exe
+GIT_TRACE2_PARENT_NAME=diagnose
+HOMEPATH=\Users\k.yamaguchi
+SESSIONNAME=Console
+TERM=xterm-256color
+EFC_14196_2283032206=1
+CommonProgramW6432=C:\Program Files\Common Files
+LOCALAPPDATA=C:\Users\k.yamaguchi\AppData\Local
+CommonProgramFiles(x86)=C:\Program Files (x86)\Common Files
+ProgramData=C:\ProgramData
+PROCESSOR_REVISION=9a04
+ZCODE_WINDOWS_APP_INSTALL_DIR=C:\Users\k.yamaguchi\AppData\Local\Programs\ZCode
+EFC_14196_4126798990=1
+ProgramW6432=C:\Program Files
+LANG=C.UTF-8
+CLAUDE_CODE_SESSION_ID=sess_ce90e16a-832e-49ea-b6cb-bf116e1f9a02
+USERDNSDOMAIN=OPEN.NET
+CLAUDE_SESSION_ID=sess_ce90e16a-832e-49ea-b6cb-bf116e1f9a02
+COMPUTERNAME=PC24-02002
+------------
+Diagnostic: File system
+Outcome: Success
+Log:
+Temporary directory is 'C:\Users\k.yamaguchi\AppData\Local\Temp\'
+Checking basic file I/O
+Writing to temporary file 'C:\Users\k.yamaguchi\AppData\Local\Temp\a4444b5da5489f7827749079'
+Reading from temporary file 'C:\Users\k.yamaguchi\AppData\Local\Temp\a4444b5da5489f7827749079'
+Deleting temporary file 'C:\Users\k.yamaguchi\AppData\Local\Temp\a4444b5da5489f7827749079'
+Testing IFileSystem instance
+UserHomePath: C:\Users\k.yamaguchi
+UserDataDirectoryPath: C:\Users\k.yamaguchi\.gcm
+GetCurrentDirectory(): C:\Users\k.yamaguchi\.zcode\workspace\draft-c64cb39d-f1c9-4489-bec2-6fb7b6a518f2
+------------
+Diagnostic: Networking
+Outcome: Success
+Log:
+Checking networking and HTTP stack
+Creating HTTP client
+IsNetworkAvailable: True
+Sending HEAD request to http://example.com
+Sending HEAD request to https://example.com
+Acquiring free TCP port
+Got port 56511
+Testing local HTTP loopback connections...
+Creating new HTTP listener for http://localhost:56511/
+Waiting for loopback connection
+Writing response
+Waiting for response data
+Loopback connection data OK
+------------
+Diagnostic: Git
+Outcome: Success
+Log:
+Getting Git version
+Git version is '2.56.1.windows.2'
+Locating current repository
+Git repository at 'C:/Users/k.yamaguchi/.zcode/workspace/draft-c64cb39d-f1c9-4489-bec2-6fb7b6a518f2/.git'
+Listing all Git configuration
+Git configuration:
+file:C:/Users/k.yamaguchi/.zcode/tools/mingit64/etc/gitconfig	core.symlinks=false
+file:C:/Users/k.yamaguchi/.zcode/tools/mingit64/etc/gitconfig	core.autocrlf=true
+file:C:/Users/k.yamaguchi/.zcode/tools/mingit64/etc/gitconfig	color.interactive=true
+file:C:/Users/k.yamaguchi/.zcode/tools/mingit64/etc/gitconfig	color.ui=auto
+file:C:/Users/k.yamaguchi/.zcode/tools/mingit64/etc/gitconfig	pack.packsizelimit=2g
+file:C:/Users/k.yamaguchi/.zcode/tools/mingit64/etc/gitconfig	help.format=html
+file:C:/Users/k.yamaguchi/.zcode/tools/mingit64/etc/gitconfig	diff.astextplain.textconv=astextplain
+file:C:/Users/k.yamaguchi/.zcode/tools/mingit64/etc/gitconfig	rebase.autosquash=true
+file:C:/Users/k.yamaguchi/.zcode/tools/mingit64/etc/gitconfig	filter.lfs.clean=git-lfs clean -- %f
+file:C:/Users/k.yamaguchi/.zcode/tools/mingit64/etc/gitconfig	filter.lfs.smudge=git-lfs smudge -- %f
+file:C:/Users/k.yamaguchi/.zcode/tools/mingit64/etc/gitconfig	filter.lfs.process=git-lfs filter-process
+file:C:/Users/k.yamaguchi/.zcode/tools/mingit64/etc/gitconfig	filter.lfs.required=true
+file:C:/Users/k.yamaguchi/.zcode/tools/mingit64/etc/gitconfig	credential.helper=manager
+file:C:/Users/k.yamaguchi/.zcode/tools/mingit64/etc/gitconfig	include.path=C:/Program Files (x86)/Git/etc/gitconfig
+file:C:/Users/k.yamaguchi/.zcode/tools/mingit64/etc/gitconfig	include.path=C:/Program Files/Git/etc/gitconfig
+file:.git/config	core.repositoryformatversion=0
+file:.git/config	core.filemode=false
+file:.git/config	core.bare=false
+file:.git/config	core.logallrefupdates=true
+file:.git/config	core.symlinks=false
+file:.git/config	core.ignorecase=true
+------------
+Diagnostic: Credential storage
+Outcome: Success
+Log:
+Credential store is: Windows Credential Manager
+Writing test credential...
+Reading test credential...
+Deleting test credential
+------------
+Diagnostic: Microsoft Entra authentication
+Outcome: Success
+Log:
+Checking Git Credential Manager MSAL token cache
+CacheDirectory: C:\Users\k.yamaguchi\.gcm
+CacheFileName: msal.cache
+CacheFilePath: C:\Users\k.yamaguchi\.gcm\msal.cache
+Creating cache helper
+Verifying MSAL token cache persistence
+Checking shared Microsoft developer tool MSAL token cache
+CacheDirectory: C:\Users\k.yamaguchi\AppData\Local\.IdentityService
+CacheFileName: msal.cache
+CacheFilePath: C:\Users\k.yamaguchi\AppData\Local\.IdentityService\msal.cache
+Creating cache helper
+Verifying MSAL token cache persistence
+------------
+Diagnostic: GitHub API
+Outcome: Success
+Log:
+Using 'https://github.com/' as API target.
+Querying '/meta' endpoint

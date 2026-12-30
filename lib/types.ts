@@ -1,0 +1,212 @@
+export const EVENT_TYPES = ["one_man", "fes", "tour", "joint", "other"] as const;
+export type EventType = (typeof EVENT_TYPES)[number];
+
+export const EVENT_TYPE_LABELS: Record<EventType, string> = {
+  one_man: "ワンマン",
+  fes: "フェス",
+  tour: "ツアー",
+  joint: "対バン",
+  other: "その他",
+};
+
+export const SECTIONS = ["main", "mc", "encore", "double_encore"] as const;
+export type Section = (typeof SECTIONS)[number];
+
+export const SECTION_LABELS: Record<Section, string> = {
+  main: "本編",
+  mc: "MC",
+  encore: "アンコール",
+  double_encore: "Wアンコール",
+};
+
+export const PROPOSAL_STATUSES = ["pending", "approved", "rejected"] as const;
+export type ProposalStatus = (typeof PROPOSAL_STATUSES)[number];
+
+export const PROPOSAL_STATUS_LABELS: Record<ProposalStatus, string> = {
+  pending: "審査中",
+  approved: "採用",
+  rejected: "却下",
+};
+
+export interface Venue {
+  id: number;
+  name: string;
+  kana: string | null;
+  prefecture: string | null;
+  city: string | null;
+  address: string | null;
+  capacity: number | null;
+  url: string | null;
+  note: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface EventRow {
+  id: number;
+  title: string;
+  event_type: EventType;
+  /** Date of the first appearance (YYYY-MM-DD). Kept in sync by the admin action. */
+  event_date: string;
+  open_time: string | null;
+  start_time: string | null;
+  venue_id: number;
+  ticket_price: string | null;
+  official_url: string | null;
+  note: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface EventWithVenue extends EventRow {
+  venue_name: string;
+  venue_prefecture: string | null;
+  venue_city: string | null;
+  venue_address: string | null;
+  venue_capacity: number | null;
+  venue_url: string | null;
+}
+
+/** One stage appearance: a date + 持ち時間 (+ setlist). An event has one or more. */
+export interface Appearance {
+  id: number;
+  event_id: number;
+  position: number;
+  label: string | null;
+  event_date: string;
+  stage_start: string | null;
+  stage_end: string | null;
+  stage_minutes: number | null;
+  uses_se: number | null;
+  note: string | null;
+  /** Venue of this stage when it differs from the event's venue; NULL = same as the event. */
+  venue_id: number | null;
+  /** Name of the stage venue (joined by the list queries; absent for bare rows). */
+  stage_venue_name?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SetlistItem {
+  id: number;
+  appearance_id: number;
+  position: number;
+  title: string;
+  section: Section;
+  note: string | null;
+}
+
+export interface SetlistItemInput {
+  title: string;
+  section: Section;
+  note: string | null;
+}
+
+export interface Proposal {
+  id: number;
+  appearance_id: number;
+  event_id: number;
+  submitter_name: string | null;
+  source_url: string | null;
+  comment: string | null;
+  items_json: string;
+  status: ProposalStatus;
+  reviewer_note: string | null;
+  reviewed_at: string | null;
+  reviewed_by: string | null;
+  ip_hash: string | null;
+  created_at: string;
+}
+
+export interface ProposalWithEvent extends Proposal {
+  event_title: string;
+  venue_name: string;
+  appearance_label: string | null;
+  appearance_date: string;
+}
+
+export interface Song {
+  id: number;
+  title: string;
+  note: string | null;
+}
+
+export interface VenueInput {
+  name: string;
+  kana?: string;
+  prefecture?: string;
+  city?: string;
+  address?: string;
+  capacity?: number;
+  url?: string;
+  note?: string;
+}
+
+export interface EventInput {
+  title: string;
+  eventType: EventType;
+  eventDate: string;
+  openTime?: string;
+  startTime?: string;
+  venueId: number;
+  ticketPrice?: string;
+  officialUrl?: string;
+  note?: string;
+}
+
+export interface AppearanceInput {
+  /** Present when editing an existing appearance. */
+  id?: number;
+  label?: string;
+  date: string;
+  stageStart?: string;
+  stageEnd?: string;
+  stageMinutes?: number;
+  usesSe?: boolean;
+  note?: string;
+  /** Set only when the stage is at another venue than the event. */
+  venueId?: number;
+  /** Empty = leave the current setlist untouched, unless `clear` is set. */
+  items: SetlistItemInput[];
+  clear?: boolean;
+}
+
+/** Per-event summary used by cards: how many stages and songs are registered. */
+export interface AppearanceSummary {
+  count: number;
+  songs: number;
+  hasSetlist: boolean;
+}
+
+export function parseItemsJson(json: string): SetlistItemInput[] {
+  try {
+    const parsed = JSON.parse(json);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter(
+        (x): x is SetlistItemInput =>
+          x !== null &&
+          typeof x === "object" &&
+          typeof x.title === "string" &&
+          (SECTIONS as readonly string[]).includes(x.section),
+      )
+      .map((x) => ({
+        title: x.title,
+        section: x.section,
+        note: typeof x.note === "string" && x.note.trim() ? x.note.trim() : null,
+      }));
+  } catch {
+    return [];
+  }
+}
+
+/** Songs only (MC rows excluded) — used for "全N曲" counts. */
+export function countSongs(items: Pick<SetlistItemInput, "section">[]): number {
+  return items.filter((i) => i.section !== "mc").length;
+}
+
+/** "DAY1", "1回目", … Falls back to the date when an event has several appearances without labels. */
+export function appearanceLabel(app: Pick<Appearance, "label" | "event_date">, multiple: boolean): string {
+  if (app.label) return app.label;
+  return multiple ? app.event_date.slice(5).replace("-", "/") : "";
+}

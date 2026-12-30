@@ -1,0 +1,43 @@
+{
+  "name": "ranaqura-live-archive",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "npm",
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev --port 3001 --strictPort",
+    "build": "vite build",
+    "start": "vite preview",
+    "deploy": "vinext-cloudflare deploy",
+    "typecheck": "tsc --noEmit",
+    "cf:types": "cf workers types",
+    "db:migrate": "node scripts/d1.mjs migrate",
+    "db:migrate:remote": "node scripts/d1.mjs migrate --remote",
+    "db:seed": "node scripts/d1.mjs seed",
+    "db:seed:remote": "node scripts/d1.mjs seed --remote",
+    "db:import": "node scripts/d1.mjs import",
+    "db:import:remote": "node scripts/d1.mjs import --remote",
+    "import:sheet": "node scripts/import-sheet.mjs"
+  },
+  "dependencies": {
+    "react": "latest",
+    "react-dom": "latest",
+    "vinext": "latest",
+    "react-server-dom-webpack": "latest",
+    "@vinext/cloudflare": "latest",
+    "zod": "latest"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "latest",
+    "@types/node": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "tailwindcss": "latest",
+    "typescript": "latest",
+    "vite": "^8",
+    "@vitejs/plugin-react": "latest",
+    "@vitejs/plugin-rsc": "latest",
+    "@cloudflare/vite-plugin": "^2",
+    "cf": "latest"
+  }
+}
