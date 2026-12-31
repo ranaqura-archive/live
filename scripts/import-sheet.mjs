@@ -323,6 +323,15 @@ const venueOf = (name) => {
 };
 const titleVenue = (title) => VENUE_RULES.find((r) => r.re.test(title))?.name ?? null;
 
+/**
+ * Per-stage corrections for events whose stages were not all at the venue the venue sheet lists
+ * (it has one row per event). Key: "<ライブ名>@<first date>"; values are indexed by stage order.
+ */
+const STAGE_FIXES = {
+  // Ms.BOX (No.115) was at Spotify O-WEST and Mr.BOX (No.116) at duo MUSIC EXCHANGE.
+  "Mr.&Ms.BOX!!!@2026-09-18": { venues: ["Spotify O-WEST", "duo MUSIC EXCHANGE"], labels: ["Ms.BOX", "Mr.BOX"] },
+};
+
 const venuesNeeded = new Map();
 const events = [];
 const appearances = [];
@@ -330,8 +339,17 @@ const setlistRows = [];
 let EVENT_ID = 1000;
 let APP_ID = 10000;
 
+const appliedFixes = [];
+
 for (const group of groups) {
   const first = group.records[0];
+  const fix = STAGE_FIXES[`${group.name}@${first.date}`];
+  if (fix) {
+    group.records.forEach((rec, i) => {
+      if (fix.venues?.[i]) rec.venue = fix.venues[i];
+    });
+    appliedFixes.push(`${group.name} ${first.date}: ${group.records.map((r, i) => `${fix.labels?.[i] ?? i + 1} @ ${r.venue}`).join(", ")}`);
+  }
   // The event's venue is the venue of its first stage; stages at another venue carry their own venue_id.
   const venueName = group.records.find((r) => r.venue)?.venue ?? titleVenue(group.name);
   const venue = venueOf(venueName);
@@ -348,7 +366,7 @@ for (const group of groups) {
 
   group.records.forEach((rec, i) => {
     const multiple = group.records.length > 1;
-    const label = !multiple ? null : dates.length === 1 ? `${i + 1}回目` : `DAY${i + 1}`;
+    const label = fix?.labels?.[i] ?? (!multiple ? null : dates.length === 1 ? `${i + 1}回目` : `DAY${i + 1}`);
     const minutes = /^\d+$/.test(rec.time) ? Number(rec.time) : null;
     const note = rec.time && minutes === null ? `持ち時間: ${rec.time}` : null;
     let stageVenue = null;
@@ -438,6 +456,8 @@ console.log(`events with several stages: ${multi.length}`);
 for (const g of multi) console.log(`  - ${g.name}: ${g.records.map((r) => r.date.slice(5)).join(", ")}`);
 console.log(`stages at another venue than their event: ${staged.length}`);
 for (const a of staged) console.log(`  - ${events.find((e) => e.id === a.event_id).title} ${a.date.slice(5)} ${a.label ?? ""} @ ${a.stage_venue}`);
+console.log(`stage fixes applied (STAGE_FIXES): ${appliedFixes.length}`);
+for (const line of appliedFixes) console.log(`  - ${line}`);
 console.log(`venues used: ${venuesNeeded.size} (without prefecture: ${[...venuesNeeded.values()].filter((v) => !v.prefecture).map((v) => v.name).join(", ") || "none"})`);
 console.log(`events placed in "${UNKNOWN_VENUE.name}": ${unknown.length}${unknown.length ? " → " + unknown.map((e) => `${e.date.slice(5)} ${e.title}`).join(", ") : ""}`);
 console.log(`venue sheet only (not registered): ${venueOnly.length}`);
