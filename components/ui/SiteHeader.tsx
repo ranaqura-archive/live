@@ -5,17 +5,19 @@ import { usePathname } from "next/navigation";
 import { SITE } from "@/lib/site";
 
 const LINKS = [
-  { href: "/events", label: "イベント", en: "QUEST LOG" },
-  { href: "/venues", label: "会場", en: "MAP" },
-  { href: "/propose", label: "申請", en: "SUBMIT" },
-  { href: "/admin", label: "管理", en: "GM MODE" },
+  { href: "/events", label: "イベント", short: "イベント", en: "QUEST LOG" },
+  { href: "/venues", label: "会場", short: "会場", en: "MAP" },
+  { href: "/ranking", label: "ランキング", short: "順位", en: "RANKING" },
+  { href: "/propose", label: "申請", short: "申請", en: "SUBMIT" },
+  { href: "/admin", label: "管理", short: "管理", en: "GM MODE" },
 ];
 
 export function SiteHeader() {
   const pathname = usePathname();
   return (
     <header className="sticky top-0 z-40 border-b-2 border-white/70 bg-white/60 backdrop-blur-md">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+      {/* Narrow screens: the menu wraps to its own row below the logo so every item stays visible. */}
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2 sm:flex-nowrap sm:px-6 sm:py-2.5">
         <Link href="/" className="flex shrink-0 items-center gap-1.5" aria-label={SITE.name}>
           <span className="rainbow-text text-xl leading-none" aria-hidden>
             ✦
@@ -25,7 +27,7 @@ export function SiteHeader() {
             LIVE ARCHIVE
           </span>
         </Link>
-        <nav className="flex items-center gap-1" aria-label="メイン">
+        <nav className="flex w-full items-center justify-between gap-0 sm:w-auto sm:justify-start sm:gap-1" aria-label="メイン">
           {LINKS.map((link) => {
             const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
             return (
@@ -38,7 +40,8 @@ export function SiteHeader() {
                     : "text-ink-soft hover:bg-white/80 hover:text-ink"
                 }`}
               >
-                <span className="block whitespace-nowrap text-xs font-extrabold sm:text-sm">{link.label}</span>
+                <span className="block whitespace-nowrap text-xs font-extrabold sm:hidden">{link.short}</span>
+                <span className="hidden whitespace-nowrap text-sm font-extrabold sm:block">{link.label}</span>
                 <span className="pixel hidden text-[10px] text-ink-muted sm:block">{link.en}</span>
               </Link>
             );

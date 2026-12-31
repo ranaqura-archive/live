@@ -6,6 +6,7 @@
 - **セットリスト** はログイン不要の匿名申請。管理者が承認したものだけが公開される
 - 1つのイベントで **複数回ステージに立った** 場合は、ステージ（出演）ごとに持ち時間・SE・セットリストを管理
 - ファンが管理する Google スプレッドシートから **過去のセットリストを一括取込** 可能（会場シートと日付＋イベント名で照合）
+- **年別のランキング**（会場別の出演回数 / 楽曲の披露回数）を `/ranking` で表示
 
 > このサイトはファンが運営する非公式のデータベースです。グループ・事務所とは関係ありません。
 
@@ -168,7 +169,7 @@ npm run deploy
 ## ディレクトリ
 
 ```
-app/                公開ページ (/, /events, /venues, /propose) と管理画面 (/admin/*)、API (/api/auth/*)
+app/                公開ページ (/, /events, /venues, /ranking, /propose) と管理画面 (/admin/*)、API (/api/auth/*)
 proxy.ts            /admin/* を GitHub OAuth セッションで保護
 components/         UI（ゲームのダイアログ風パネル、セットリスト表示、フォーム）
 lib/                db.ts (D1 クエリ) / session.ts (Cookie 署名) / validation.ts (zod) / format.ts

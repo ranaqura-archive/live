@@ -292,6 +292,95 @@ export async function listSongs(): Promise<Song[]> {
   return results;
 }
 
+/* ---------------- public reads: rankings (per year) ---------------- */
+
+// Rankings count stages that have already taken place (event_date <= today in JST).
+
+/** Years with at least one appearance, newest first. */
+export async function listAppearanceYears(): Promise<number[]> {
+  const { results } = await db()
+    .prepare("SELECT DISTINCT substr(event_date, 1, 4) AS y FROM appearances ORDER BY y DESC")
+    .all<{ y: string }>();
+  return results.map((r) => Number(r.y));
+}
+
+export interface YearSummary {
+  events: number;
+  stages: number;
+  /** Different songs performed. */
+  songs: number;
+  /** Song performances in total (MC rows excluded). */
+  performances: number;
+}
+
+export async function getYearSummary(year: number): Promise<YearSummary> {
+  const row = await db()
+    .prepare(
+      `SELECT COUNT(DISTINCT a.event_id) AS events, COUNT(DISTINCT a.id) AS stages,
+              COUNT(DISTINCT CASE WHEN s.section != 'mc' THEN s.title END) AS songs,
+              COUNT(CASE WHEN s.section != 'mc' THEN s.id END) AS performances
+       FROM appearances a
+       LEFT JOIN setlist_items s ON s.appearance_id = a.id
+       WHERE substr(a.event_date, 1, 4) = ? AND a.event_date <= ?`,
+    )
+    .bind(String(year), todayJST())
+    .first<YearSummary>();
+  return row ?? { events: 0, stages: 0, songs: 0, performances: 0 };
+}
+
+export interface VenueRankingRow {
+  venue_id: number;
+  name: string;
+  prefecture: string | null;
+  city: string | null;
+  /** Stages performed at this venue. */
+  stages: number;
+  /** Distinct events; an event with several stages here counts once. */
+  events: number;
+}
+
+/** Venues by the number of stages performed there in the year (a stage at another venue than its event counts there). */
+export async function venueRanking(year: number): Promise<VenueRankingRow[]> {
+  const { results } = await db()
+    .prepare(
+      `SELECT v.id AS venue_id, v.name, v.prefecture, v.city,
+              COUNT(*) AS stages, COUNT(DISTINCT a.event_id) AS events
+       FROM appearances a
+       JOIN events e ON e.id = a.event_id
+       JOIN venues v ON v.id = COALESCE(a.venue_id, e.venue_id)
+       WHERE substr(a.event_date, 1, 4) = ? AND a.event_date <= ?
+       GROUP BY v.id
+       ORDER BY stages DESC, events DESC, v.name ASC`,
+    )
+    .bind(String(year), todayJST())
+    .all<VenueRankingRow>();
+  return results;
+}
+
+export interface SongRankingRow {
+  title: string;
+  /** Times performed in the year. */
+  count: number;
+  first_date: string;
+  last_date: string;
+}
+
+/** Songs by the number of performances in the year. MC rows are excluded; encores count. */
+export async function songRanking(year: number): Promise<SongRankingRow[]> {
+  const { results } = await db()
+    .prepare(
+      `SELECT s.title, COUNT(*) AS count, MIN(a.event_date) AS first_date, MAX(a.event_date) AS last_date
+       FROM setlist_items s
+       JOIN appearances a ON a.id = s.appearance_id
+       WHERE s.section != 'mc' AND substr(a.event_date, 1, 4) = ? AND a.event_date <= ?
+       GROUP BY s.title
+       ORDER BY count DESC, first_date ASC, s.title ASC`,
+    )
+    .bind(String(year), todayJST())
+    .all<SongRankingRow>();
+  return results;
+}
+
 /* ---------------- proposals ---------------- */
 
 export interface CreateProposalInput {
