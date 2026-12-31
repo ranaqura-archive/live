@@ -39,6 +39,7 @@ export default async function EditEventPage({ params }: PageProps) {
     usesSe: a.uses_se === null ? "" : a.uses_se ? "1" : "0",
     note: a.note ?? "",
     venueId: a.venue_id?.toString() ?? "",
+    sameStage: a.same_stage === 1,
     items: (items.get(a.id) ?? []).map((it) => ({ title: it.title, section: it.section, note: it.note ?? "" })),
   }));
 

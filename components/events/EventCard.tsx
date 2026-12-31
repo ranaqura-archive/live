@@ -1,6 +1,6 @@
 import { pad2, prefectureShort, stageTimeOf, weekdayEn } from "@/lib/format";
 import { isUpcoming } from "@/lib/format";
-import { appearanceLabel, type Appearance, type AppearanceSummary, type EventWithVenue } from "@/lib/types";
+import { appearanceLabel, stageGroups, type Appearance, type AppearanceSummary, type EventWithVenue } from "@/lib/types";
 import { EventTypeChip } from "./EventTypeChip";
 import { StageTimeBadge } from "./StageTimeBadge";
 
@@ -8,7 +8,7 @@ const PILL = "rounded-full border-2 border-aqua bg-white/80 px-2.5 py-1 text-xs 
 
 export type CardAppearance = Pick<
   Appearance,
-  "label" | "event_date" | "stage_start" | "stage_end" | "stage_minutes" | "stage_venue_name"
+  "label" | "event_date" | "stage_start" | "stage_end" | "stage_minutes" | "stage_venue_name" | "same_stage"
 >;
 
 interface EventCardProps {
@@ -23,10 +23,14 @@ interface EventCardProps {
 
 export function EventCard({ event, appearances, summary, stageNote }: EventCardProps) {
   const pref = prefectureShort(event.venue_prefecture);
-  const stages = summary?.count ?? appearances?.length ?? 0;
-  const single = stages === 1 ? appearances?.[0] : undefined;
+  // Sets on the same stage are one stage; they count as one here and get a note instead of a second badge.
+  const groups = stageGroups(appearances ?? []);
+  const stages = groups.length || summary?.count || 0;
+  const sets = appearances?.length || summary?.sets || stages;
+  const single = stages === 1 && sets === 1 ? appearances?.[0] : undefined;
+  const sameStageSets = groups.length > 0 ? Math.max(...groups.map((g) => g.length)) : 1;
   const lastDate = appearances?.at(-1)?.event_date;
-  const multiDay = stages > 1 && lastDate && lastDate !== event.event_date;
+  const multiDay = sets > 1 && lastDate && lastDate !== event.event_date;
   const otherVenues = (appearances ?? []).filter((a) => a.stage_venue_name);
 
   return (
@@ -61,6 +65,11 @@ export function EventCard({ event, appearances, summary, stageNote }: EventCardP
             {pad2(stages)} STAGES
           </span>
         ) : null}
+        {sameStageSets > 1 && (
+          <span className="pixel rounded-full border-2 border-aqua bg-white/80 px-2.5 py-1 text-xs font-bold text-ink-soft">
+            同一ステージ {sameStageSets}ライブ
+          </span>
+        )}
         <span className={PILL}>開場 {event.open_time ?? "—"}</span>
         <span className={PILL}>開演 {event.start_time ?? "—"}</span>
         {summary &&

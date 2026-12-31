@@ -16,7 +16,7 @@ export default async function NewEventPage() {
           venues={venues}
           songs={songs.map((s) => s.title)}
           appearances={[
-            { label: "", date: "", stageStart: "", stageEnd: "", stageMinutes: "", usesSe: "", note: "", venueId: "", items: [] },
+            { label: "", date: "", stageStart: "", stageEnd: "", stageMinutes: "", usesSe: "", note: "", venueId: "", sameStage: false, items: [] },
           ]}
         />
       </GamePanel>

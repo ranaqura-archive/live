@@ -557,339 +557,339 @@ SELECT 1158, 'IDOL HALLOWEEN JAPAN 2026', 'joint', '2026-10-31', (SELECT id FROM
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1159, 'SOUND GARDEN', 'joint', '2026-11-29', (SELECT id FROM venues WHERE name = 'NAGOYA ReNY Limited');
 
--- appearances (one per stage / day; venue_id only when the stage is at another venue than the event)
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10001, 1001, 0, NULL, '2026-01-03', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10002, 1002, 0, NULL, '2026-01-04', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10003, 1003, 0, NULL, '2026-01-05', NULL, 1, '持ち時間: 単独', NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10004, 1004, 0, NULL, '2026-01-11', NULL, 1, '持ち時間: 単独', NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10005, 1005, 0, NULL, '2026-01-12', 30, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10006, 1006, 0, NULL, '2026-01-17', 30, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10007, 1007, 0, NULL, '2026-01-18', NULL, 1, '持ち時間: 単独', NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10008, 1008, 0, NULL, '2026-01-18', 30, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10009, 1009, 0, NULL, '2026-01-20', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10010, 1010, 0, NULL, '2026-01-25', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10011, 1011, 0, NULL, '2026-01-27', 20, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10012, 1012, 0, NULL, '2026-01-31', 20, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10013, 1013, 0, NULL, '2026-02-01', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10014, 1014, 0, NULL, '2026-02-03', 30, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10015, 1015, 0, NULL, '2026-02-06', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10016, 1016, 0, NULL, '2026-02-07', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10017, 1017, 0, NULL, '2026-02-08', 25, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10018, 1018, 0, NULL, '2026-02-09', 20, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10019, 1019, 0, NULL, '2026-02-12', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10020, 1020, 0, '1回目', '2026-02-14', 10, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10161, 1020, 1, '2回目', '2026-02-14', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10021, 1021, 0, NULL, '2026-02-15', 20, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10022, 1022, 0, NULL, '2026-02-19', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10023, 1023, 0, NULL, '2026-02-21', 35, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10024, 1024, 0, NULL, '2026-02-23', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10025, 1025, 0, NULL, '2026-02-26', NULL, 1, '持ち時間: 単独', NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10026, 1026, 0, NULL, '2026-02-28', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10027, 1027, 0, NULL, '2026-02-28', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10028, 1028, 0, NULL, '2026-03-01', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10029, 1029, 0, NULL, '2026-03-05', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10030, 1030, 0, NULL, '2026-03-07', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10032, 1031, 0, NULL, '2026-03-10', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10033, 1032, 0, NULL, '2026-03-11', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10034, 1033, 0, NULL, '2026-03-14', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10035, 1034, 0, NULL, '2026-03-15', 30, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10036, 1035, 0, NULL, '2026-03-16', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10037, 1036, 0, NULL, '2026-03-20', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10038, 1037, 0, NULL, '2026-03-21', NULL, 1, '持ち時間: 単独', NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10039, 1038, 0, NULL, '2026-03-22', 20, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10040, 1039, 0, NULL, '2026-03-25', NULL, 1, '持ち時間: 単独', NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10041, 1040, 0, NULL, '2026-03-28', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10042, 1041, 0, NULL, '2026-03-29', 20, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10043, 1042, 0, NULL, '2026-04-01', 30, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10044, 1043, 0, NULL, '2026-04-04', 20, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10045, 1044, 0, NULL, '2026-04-05', 20, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10046, 1045, 0, NULL, '2026-04-09', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10047, 1046, 0, NULL, '2026-04-12', 30, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10048, 1047, 0, NULL, '2026-04-18', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10049, 1048, 0, NULL, '2026-04-19', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10050, 1049, 0, NULL, '2026-04-20', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10051, 1050, 0, NULL, '2026-04-22', NULL, 1, '持ち時間: 単独', NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10052, 1051, 0, NULL, '2026-04-25', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10053, 1052, 0, NULL, '2026-04-29', NULL, 1, '持ち時間: 単独', NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10054, 1053, 0, NULL, '2026-05-02', 30, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10055, 1054, 0, NULL, '2026-05-03', 20, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10056, 1055, 0, NULL, '2026-05-03', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10057, 1056, 0, NULL, '2026-05-04', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10058, 1057, 0, NULL, '2026-05-05', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10059, 1058, 0, NULL, '2026-05-06', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10060, 1059, 0, NULL, '2026-05-09', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10062, 1060, 0, NULL, '2026-05-16', 30, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10063, 1061, 0, NULL, '2026-05-16', NULL, 1, '持ち時間: 単独', NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10064, 1062, 0, NULL, '2026-05-17', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10065, 1063, 0, NULL, '2026-05-24', 30, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10066, 1064, 0, NULL, '2026-05-25', NULL, 1, '持ち時間: 単独', NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10067, 1065, 0, NULL, '2026-05-28', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10068, 1066, 0, NULL, '2026-05-30', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10069, 1067, 0, NULL, '2026-05-31', 25, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10070, 1068, 0, NULL, '2026-06-03', 30, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10071, 1069, 0, NULL, '2026-06-04', 20, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10072, 1070, 0, NULL, '2026-06-06', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10073, 1071, 0, NULL, '2026-06-07', 30, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10074, 1072, 0, NULL, '2026-06-10', NULL, 1, '持ち時間: 単独', NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10075, 1073, 0, NULL, '2026-06-13', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10076, 1074, 0, NULL, '2026-06-14', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10077, 1075, 0, NULL, '2026-06-16', 25, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10078, 1076, 0, '1回目', '2026-06-18', 10, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10162, 1076, 1, '2回目', '2026-06-18', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10079, 1077, 0, NULL, '2026-06-24', NULL, 1, '持ち時間: 単独', NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10080, 1078, 0, NULL, '2026-06-27', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10081, 1079, 0, NULL, '2026-06-28', 20, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10082, 1080, 0, NULL, '2026-06-30', 20, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10083, 1081, 0, NULL, '2026-07-03', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10084, 1082, 0, '1回目', '2026-07-04', 20, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10163, 1082, 1, '2回目', '2026-07-04', 15, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10085, 1083, 0, NULL, '2026-07-05', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10086, 1084, 0, NULL, '2026-07-07', NULL, 1, '持ち時間: 単独', NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10087, 1085, 0, NULL, '2026-07-11', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10088, 1086, 0, NULL, '2026-07-12', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10089, 1087, 0, NULL, '2026-07-16', 30, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10090, 1088, 0, NULL, '2026-07-18', 20, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10091, 1089, 0, NULL, '2026-07-19', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10092, 1090, 0, NULL, '2026-07-20', NULL, 1, '持ち時間: 単独', NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10093, 1091, 0, NULL, '2026-07-22', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10094, 1092, 0, NULL, '2026-07-25', NULL, 1, '持ち時間: 単独', NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10095, 1093, 0, NULL, '2026-07-26', NULL, 1, '持ち時間: 単独', NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10096, 1094, 0, NULL, '2026-07-28', NULL, 1, '持ち時間: 単独', NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10097, 1095, 0, NULL, '2026-07-29', 25, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10098, 1096, 0, NULL, '2026-08-01', 20, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10100, 1097, 0, NULL, '2026-08-08', 15, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10102, 1098, 0, NULL, '2026-08-10', 25, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10103, 1099, 0, NULL, '2026-08-11', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10104, 1100, 0, NULL, '2026-08-15', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10105, 1101, 0, NULL, '2026-08-16', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10106, 1102, 0, NULL, '2026-08-20', NULL, 1, '持ち時間: 単独', NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10107, 1103, 0, '1回目', '2026-08-22', 15, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10165, 1103, 1, '2回目', '2026-08-22', 20, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10108, 1104, 0, NULL, '2026-08-25', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10109, 1105, 0, NULL, '2026-08-29', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10110, 1106, 0, NULL, '2026-08-30', 25, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10111, 1107, 0, NULL, '2026-09-05', NULL, 1, '持ち時間: 単独', NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10112, 1108, 0, NULL, '2026-09-09', 25, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10113, 1109, 0, NULL, '2026-09-13', NULL, 1, '持ち時間: 単独', NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10114, 1110, 0, NULL, '2026-09-14', 20, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10115, 1111, 0, 'Ms.BOX', '2026-09-18', 25, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10116, 1111, 1, 'Mr.BOX', '2026-09-18', 25, 0, NULL, (SELECT id FROM venues WHERE name = 'duo MUSIC EXCHANGE'));
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10117, 1112, 0, NULL, '2026-09-19', 20, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10118, 1113, 0, '1回目', '2026-09-21', 30, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10166, 1113, 1, '2回目', '2026-09-21', 15, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10120, 1114, 0, NULL, '2026-09-23', NULL, 1, '持ち時間: 単独', NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10121, 1115, 0, NULL, '2026-09-26', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10122, 1116, 0, NULL, '2026-09-27', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10123, 1117, 0, NULL, '2026-10-08', 20, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10124, 1118, 0, NULL, '2026-10-10', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10125, 1119, 0, NULL, '2026-10-11', 25, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10126, 1120, 0, NULL, '2026-10-12', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10127, 1121, 0, NULL, '2026-10-17', 20, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10128, 1122, 0, NULL, '2026-10-18', NULL, 1, '持ち時間: 単独', NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10129, 1123, 0, NULL, '2026-10-21', NULL, 1, '持ち時間: 単独', NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10130, 1124, 0, NULL, '2026-10-24', 30, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10131, 1125, 0, NULL, '2026-10-25', 25, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10132, 1126, 0, NULL, '2026-10-27', 25, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10133, 1127, 0, NULL, '2026-10-30', 25, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10135, 1128, 0, NULL, '2026-11-01', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10136, 1129, 0, NULL, '2026-11-03', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10137, 1130, 0, NULL, '2026-11-05', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10138, 1131, 0, NULL, '2026-11-08', 20, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10139, 1132, 0, NULL, '2026-11-10', NULL, NULL, '持ち時間: 単独', NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10140, 1133, 0, NULL, '2026-11-14', NULL, 1, '持ち時間: 単独', NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10141, 1134, 0, NULL, '2026-11-15', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10142, 1135, 0, NULL, '2026-11-21', 5, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10143, 1136, 0, NULL, '2026-11-22', 40, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10144, 1137, 0, NULL, '2026-11-23', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10145, 1138, 0, NULL, '2026-11-27', NULL, 1, '持ち時間: 単独', NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10146, 1139, 0, NULL, '2026-11-28', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10148, 1140, 0, NULL, '2026-12-06', 20, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10149, 1141, 0, NULL, '2026-12-08', 25, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10150, 1142, 0, NULL, '2026-12-10', 10, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10151, 1143, 0, NULL, '2026-12-12', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10152, 1144, 0, NULL, '2026-12-13', NULL, 1, '持ち時間: 単独', NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10153, 1145, 0, NULL, '2026-12-16', NULL, 1, '持ち時間: 単独', NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10154, 1146, 0, NULL, '2026-12-19', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10155, 1147, 0, NULL, '2026-12-20', 25, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10156, 1148, 0, NULL, '2026-12-24', 20, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10157, 1149, 0, NULL, '2026-12-25', 20, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10158, 1150, 0, NULL, '2026-12-26', 20, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10159, 1151, 0, NULL, '2026-12-27', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10160, 1152, 0, NULL, '2026-12-28', 25, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10031, 1153, 0, NULL, '2026-03-08', 25, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10061, 1154, 0, NULL, '2026-05-10', 30, 1, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10099, 1155, 0, '1回目', '2026-08-02', 15, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10164, 1155, 1, '2回目', '2026-08-02', 15, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10101, 1156, 0, NULL, '2026-08-09', 20, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10119, 1157, 0, NULL, '2026-09-22', 20, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10134, 1158, 0, NULL, '2026-10-31', 25, 0, NULL, NULL);
-INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)
-VALUES (10147, 1159, 0, NULL, '2026-11-29', 30, 1, NULL, NULL);
+-- appearances (one per stage / set; venue_id only when the stage is at another venue than the event, same_stage = 1 for a further set on the same stage)
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10001, 1001, 0, NULL, '2026-01-03', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10002, 1002, 0, NULL, '2026-01-04', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10003, 1003, 0, NULL, '2026-01-05', NULL, 1, '持ち時間: 単独', NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10004, 1004, 0, NULL, '2026-01-11', NULL, 1, '持ち時間: 単独', NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10005, 1005, 0, NULL, '2026-01-12', 30, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10006, 1006, 0, NULL, '2026-01-17', 30, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10007, 1007, 0, NULL, '2026-01-18', NULL, 1, '持ち時間: 単独', NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10008, 1008, 0, NULL, '2026-01-18', 30, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10009, 1009, 0, NULL, '2026-01-20', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10010, 1010, 0, NULL, '2026-01-25', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10011, 1011, 0, NULL, '2026-01-27', 20, 0, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10012, 1012, 0, NULL, '2026-01-31', 20, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10013, 1013, 0, NULL, '2026-02-01', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10014, 1014, 0, NULL, '2026-02-03', 30, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10015, 1015, 0, NULL, '2026-02-06', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10016, 1016, 0, NULL, '2026-02-07', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10017, 1017, 0, NULL, '2026-02-08', 25, 0, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10018, 1018, 0, NULL, '2026-02-09', 20, 0, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10019, 1019, 0, NULL, '2026-02-12', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10020, 1020, 0, '1本目', '2026-02-14', 10, 0, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10161, 1020, 1, '2本目', '2026-02-14', 25, 1, NULL, NULL, 1);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10021, 1021, 0, NULL, '2026-02-15', 20, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10022, 1022, 0, NULL, '2026-02-19', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10023, 1023, 0, NULL, '2026-02-21', 35, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10024, 1024, 0, NULL, '2026-02-23', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10025, 1025, 0, NULL, '2026-02-26', NULL, 1, '持ち時間: 単独', NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10026, 1026, 0, NULL, '2026-02-28', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10027, 1027, 0, NULL, '2026-02-28', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10028, 1028, 0, NULL, '2026-03-01', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10029, 1029, 0, NULL, '2026-03-05', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10030, 1030, 0, NULL, '2026-03-07', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10032, 1031, 0, NULL, '2026-03-10', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10033, 1032, 0, NULL, '2026-03-11', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10034, 1033, 0, NULL, '2026-03-14', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10035, 1034, 0, NULL, '2026-03-15', 30, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10036, 1035, 0, NULL, '2026-03-16', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10037, 1036, 0, NULL, '2026-03-20', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10038, 1037, 0, NULL, '2026-03-21', NULL, 1, '持ち時間: 単独', NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10039, 1038, 0, NULL, '2026-03-22', 20, 0, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10040, 1039, 0, NULL, '2026-03-25', NULL, 1, '持ち時間: 単独', NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10041, 1040, 0, NULL, '2026-03-28', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10042, 1041, 0, NULL, '2026-03-29', 20, 0, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10043, 1042, 0, NULL, '2026-04-01', 30, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10044, 1043, 0, NULL, '2026-04-04', 20, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10045, 1044, 0, NULL, '2026-04-05', 20, 0, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10046, 1045, 0, NULL, '2026-04-09', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10047, 1046, 0, NULL, '2026-04-12', 30, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10048, 1047, 0, NULL, '2026-04-18', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10049, 1048, 0, NULL, '2026-04-19', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10050, 1049, 0, NULL, '2026-04-20', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10051, 1050, 0, NULL, '2026-04-22', NULL, 1, '持ち時間: 単独', NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10052, 1051, 0, NULL, '2026-04-25', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10053, 1052, 0, NULL, '2026-04-29', NULL, 1, '持ち時間: 単独', NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10054, 1053, 0, NULL, '2026-05-02', 30, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10055, 1054, 0, NULL, '2026-05-03', 20, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10056, 1055, 0, NULL, '2026-05-03', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10057, 1056, 0, NULL, '2026-05-04', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10058, 1057, 0, NULL, '2026-05-05', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10059, 1058, 0, NULL, '2026-05-06', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10060, 1059, 0, NULL, '2026-05-09', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10062, 1060, 0, NULL, '2026-05-16', 30, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10063, 1061, 0, NULL, '2026-05-16', NULL, 1, '持ち時間: 単独', NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10064, 1062, 0, NULL, '2026-05-17', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10065, 1063, 0, NULL, '2026-05-24', 30, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10066, 1064, 0, NULL, '2026-05-25', NULL, 1, '持ち時間: 単独', NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10067, 1065, 0, NULL, '2026-05-28', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10068, 1066, 0, NULL, '2026-05-30', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10069, 1067, 0, NULL, '2026-05-31', 25, 0, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10070, 1068, 0, NULL, '2026-06-03', 30, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10071, 1069, 0, NULL, '2026-06-04', 20, 0, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10072, 1070, 0, NULL, '2026-06-06', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10073, 1071, 0, NULL, '2026-06-07', 30, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10074, 1072, 0, NULL, '2026-06-10', NULL, 1, '持ち時間: 単独', NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10075, 1073, 0, NULL, '2026-06-13', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10076, 1074, 0, NULL, '2026-06-14', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10077, 1075, 0, NULL, '2026-06-16', 25, 0, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10078, 1076, 0, '1本目', '2026-06-18', 10, 0, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10162, 1076, 1, '2本目', '2026-06-18', 25, 1, NULL, NULL, 1);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10079, 1077, 0, NULL, '2026-06-24', NULL, 1, '持ち時間: 単独', NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10080, 1078, 0, NULL, '2026-06-27', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10081, 1079, 0, NULL, '2026-06-28', 20, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10082, 1080, 0, NULL, '2026-06-30', 20, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10083, 1081, 0, NULL, '2026-07-03', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10084, 1082, 0, '1回目', '2026-07-04', 20, 0, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10163, 1082, 1, '2回目', '2026-07-04', 15, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10085, 1083, 0, NULL, '2026-07-05', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10086, 1084, 0, NULL, '2026-07-07', NULL, 1, '持ち時間: 単独', NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10087, 1085, 0, NULL, '2026-07-11', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10088, 1086, 0, NULL, '2026-07-12', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10089, 1087, 0, NULL, '2026-07-16', 30, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10090, 1088, 0, NULL, '2026-07-18', 20, 0, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10091, 1089, 0, NULL, '2026-07-19', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10092, 1090, 0, NULL, '2026-07-20', NULL, 1, '持ち時間: 単独', NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10093, 1091, 0, NULL, '2026-07-22', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10094, 1092, 0, NULL, '2026-07-25', NULL, 1, '持ち時間: 単独', NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10095, 1093, 0, NULL, '2026-07-26', NULL, 1, '持ち時間: 単独', NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10096, 1094, 0, NULL, '2026-07-28', NULL, 1, '持ち時間: 単独', NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10097, 1095, 0, NULL, '2026-07-29', 25, 0, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10098, 1096, 0, NULL, '2026-08-01', 20, 0, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10100, 1097, 0, NULL, '2026-08-08', 15, 0, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10102, 1098, 0, NULL, '2026-08-10', 25, 0, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10103, 1099, 0, NULL, '2026-08-11', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10104, 1100, 0, NULL, '2026-08-15', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10105, 1101, 0, NULL, '2026-08-16', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10106, 1102, 0, NULL, '2026-08-20', NULL, 1, '持ち時間: 単独', NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10107, 1103, 0, '1本目', '2026-08-22', 15, 0, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10165, 1103, 1, '2本目', '2026-08-22', 20, 0, NULL, NULL, 1);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10108, 1104, 0, NULL, '2026-08-25', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10109, 1105, 0, NULL, '2026-08-29', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10110, 1106, 0, NULL, '2026-08-30', 25, 0, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10111, 1107, 0, NULL, '2026-09-05', NULL, 1, '持ち時間: 単独', NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10112, 1108, 0, NULL, '2026-09-09', 25, 0, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10113, 1109, 0, NULL, '2026-09-13', NULL, 1, '持ち時間: 単独', NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10114, 1110, 0, NULL, '2026-09-14', 20, 0, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10115, 1111, 0, 'Ms.BOX', '2026-09-18', 25, 0, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10116, 1111, 1, 'Mr.BOX', '2026-09-18', 25, 0, NULL, (SELECT id FROM venues WHERE name = 'duo MUSIC EXCHANGE'), 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10117, 1112, 0, NULL, '2026-09-19', 20, 0, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10118, 1113, 0, '1回目', '2026-09-21', 30, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10166, 1113, 1, '2回目', '2026-09-21', 15, 0, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10120, 1114, 0, NULL, '2026-09-23', NULL, 1, '持ち時間: 単独', NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10121, 1115, 0, NULL, '2026-09-26', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10122, 1116, 0, NULL, '2026-09-27', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10123, 1117, 0, NULL, '2026-10-08', 20, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10124, 1118, 0, NULL, '2026-10-10', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10125, 1119, 0, NULL, '2026-10-11', 25, 0, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10126, 1120, 0, NULL, '2026-10-12', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10127, 1121, 0, NULL, '2026-10-17', 20, 0, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10128, 1122, 0, NULL, '2026-10-18', NULL, 1, '持ち時間: 単独', NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10129, 1123, 0, NULL, '2026-10-21', NULL, 1, '持ち時間: 単独', NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10130, 1124, 0, NULL, '2026-10-24', 30, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10131, 1125, 0, NULL, '2026-10-25', 25, 0, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10132, 1126, 0, NULL, '2026-10-27', 25, 0, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10133, 1127, 0, NULL, '2026-10-30', 25, 0, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10135, 1128, 0, NULL, '2026-11-01', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10136, 1129, 0, NULL, '2026-11-03', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10137, 1130, 0, NULL, '2026-11-05', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10138, 1131, 0, NULL, '2026-11-08', 20, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10139, 1132, 0, NULL, '2026-11-10', NULL, NULL, '持ち時間: 単独', NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10140, 1133, 0, NULL, '2026-11-14', NULL, 1, '持ち時間: 単独', NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10141, 1134, 0, NULL, '2026-11-15', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10142, 1135, 0, NULL, '2026-11-21', 5, 0, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10143, 1136, 0, NULL, '2026-11-22', 40, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10144, 1137, 0, NULL, '2026-11-23', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10145, 1138, 0, NULL, '2026-11-27', NULL, 1, '持ち時間: 単独', NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10146, 1139, 0, NULL, '2026-11-28', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10148, 1140, 0, NULL, '2026-12-06', 20, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10149, 1141, 0, NULL, '2026-12-08', 25, 0, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10150, 1142, 0, NULL, '2026-12-10', 10, 0, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10151, 1143, 0, NULL, '2026-12-12', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10152, 1144, 0, NULL, '2026-12-13', NULL, 1, '持ち時間: 単独', NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10153, 1145, 0, NULL, '2026-12-16', NULL, 1, '持ち時間: 単独', NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10154, 1146, 0, NULL, '2026-12-19', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10155, 1147, 0, NULL, '2026-12-20', 25, 0, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10156, 1148, 0, NULL, '2026-12-24', 20, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10157, 1149, 0, NULL, '2026-12-25', 20, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10158, 1150, 0, NULL, '2026-12-26', 20, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10159, 1151, 0, NULL, '2026-12-27', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10160, 1152, 0, NULL, '2026-12-28', 25, 0, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10031, 1153, 0, NULL, '2026-03-08', 25, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10061, 1154, 0, NULL, '2026-05-10', 30, 1, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10099, 1155, 0, '1回目', '2026-08-02', 15, 0, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10164, 1155, 1, '2回目', '2026-08-02', 15, 0, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10101, 1156, 0, NULL, '2026-08-09', 20, 0, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10119, 1157, 0, NULL, '2026-09-22', 20, 0, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10134, 1158, 0, NULL, '2026-10-31', 25, 0, NULL, NULL, 0);
+INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)
+VALUES (10147, 1159, 0, NULL, '2026-11-29', 30, 1, NULL, NULL, 0);
 
 -- setlist rows
 INSERT INTO setlist_items (appearance_id, position, title, section, note)

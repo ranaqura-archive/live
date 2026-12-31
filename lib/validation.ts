@@ -54,6 +54,7 @@ export const appearanceSchema = z.object({
   usesSe: z.boolean().optional(),
   note: optionalText(300),
   venueId: emptyable(z.coerce.number().int().positive()),
+  sameStage: z.boolean().optional(),
   items: z.array(setlistItemSchema).max(120, "セットリストは120行までです").optional(),
   clear: z.boolean().optional(),
 });

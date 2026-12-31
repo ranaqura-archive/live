@@ -67,7 +67,7 @@ export interface EventWithVenue extends EventRow {
   venue_url: string | null;
 }
 
-/** One stage appearance: a date + 持ち時間 (+ setlist). An event has one or more. */
+/** One set on a stage: a date + 持ち時間 (+ setlist). An event has one or more. */
 export interface Appearance {
   id: number;
   event_id: number;
@@ -81,10 +81,23 @@ export interface Appearance {
   note: string | null;
   /** Venue of this stage when it differs from the event's venue; NULL = same as the event. */
   venue_id: number | null;
+  /** 1 = another set on the same stage as the appearance before it (counts as the same stage). */
+  same_stage: number;
   /** Name of the stage venue (joined by the list queries; absent for bare rows). */
   stage_venue_name?: string | null;
   created_at: string;
   updated_at: string;
+}
+
+/** The stages of an event in order: each entry holds the sets performed on one of its stages. */
+export function stageGroups<T extends Pick<Appearance, "same_stage">>(apps: T[]): T[][] {
+  const groups: T[][] = [];
+  for (const a of apps) {
+    const last = groups.at(-1);
+    if (a.same_stage && last) last.push(a);
+    else groups.push([a]);
+  }
+  return groups;
 }
 
 export interface SetlistItem {
@@ -166,14 +179,18 @@ export interface AppearanceInput {
   note?: string;
   /** Set only when the stage is at another venue than the event. */
   venueId?: number;
+  /** True for a set that followed on the same stage as the previous appearance. */
+  sameStage?: boolean;
   /** Empty = leave the current setlist untouched, unless `clear` is set. */
   items: SetlistItemInput[];
   clear?: boolean;
 }
 
-/** Per-event summary used by cards: how many stages and songs are registered. */
+/** Per-event summary used by cards: how many stages (sets on the same stage count once) and songs are registered. */
 export interface AppearanceSummary {
   count: number;
+  /** Sets in total, several per stage possible. */
+  sets: number;
   songs: number;
   hasSetlist: boolean;
 }

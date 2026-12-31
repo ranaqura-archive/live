@@ -19,6 +19,8 @@ export interface AppearanceFormValue {
   note: string;
   /** Venue id when the stage is not at the event's venue; "" = same as the event. */
   venueId: string;
+  /** Another set on the same stage as the appearance before it. */
+  sameStage: boolean;
   items: Pick<RowValue, "title" | "section" | "note">[];
 }
 
@@ -57,6 +59,7 @@ const blankAppearance = (date = ""): Editor => ({
   usesSe: "",
   note: "",
   venueId: "",
+  sameStage: false,
   items: [],
 });
 
@@ -176,7 +179,7 @@ export function EventForm({ event, appearances, venues, songs }: EventFormProps)
           出演（ステージ）<span className="pixel ml-2 text-xs font-normal text-ink-muted">STAGES</span>
         </legend>
         <p className="mb-3 text-xs font-semibold text-ink-muted">
-          同じ日に複数回ステージに立った場合は、ステージごとに追加してください。持ち時間・SE・セットリストは各ステージに紐づきます。日付が違う場合は別のイベントとして登録してください。ステージごとに会場を変えることもできます。
+          同じ日に複数回ステージに立った場合は、ステージごとに追加してください。持ち時間・SE・セットリストは各ステージに紐づきます。日付が違う場合は別のイベントとして登録してください。ステージごとに会場を変えることもできます。同じステージで複数回出演しただけの場合は、2本目以降に「同じステージ」にチェックを入れてください。公開ページでは同じステージのライブごとに別の枠で表示され、ステージ数には数えられません。
         </p>
         {appErrors.length > 0 && (
           <p role="alert" className="rounded-2xl border-2 border-candy-deep bg-candy px-4 py-2 text-sm font-bold">
@@ -186,11 +189,12 @@ export function EventForm({ event, appearances, venues, songs }: EventFormProps)
 
         {apps.map((app, i) => {
           const prefix = `apps[${i}]`;
+          const stageNo = apps.slice(0, i + 1).filter((x) => !x.sameStage).length;
           return (
             <div key={app.key} className="rounded-3xl border-4 border-aqua bg-white/80 p-4 sm:p-5">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-sm font-black">
-                  <span className="pixel mr-2 text-aqua-deep">STAGE {i + 1}</span>
+                  <span className="pixel mr-2 text-aqua-deep">{app.sameStage ? "SAME STAGE" : `STAGE ${stageNo}`}</span>
                   {app.label || <span className="text-xs font-semibold text-ink-muted">{app.date || "日付未入力"}</span>}
                 </h3>
                 <div className="flex gap-1">
@@ -300,6 +304,20 @@ export function EventForm({ event, appearances, venues, songs }: EventFormProps)
                   placeholder="例: 25"
                 />
               </div>
+              {i > 0 && (
+                <div className="sm:col-span-3">
+                  <label className="flex items-center gap-2 text-xs font-bold text-ink-soft">
+                    <input
+                      type="checkbox"
+                      name={`${prefix}[sameStage]`}
+                      checked={app.sameStage}
+                      onChange={(e) => update(app.key, { sameStage: e.target.checked })}
+                      className="h-4 w-4 accent-[var(--color-aqua-deep)]"
+                    />
+                    同じステージ（直前のライブと同じステージで出演した 2本目以降）
+                  </label>
+                </div>
+              )}
               <div className="sm:col-span-3">
                 <label className={LABEL} htmlFor={`${prefix}-venue`}>
                   このステージの会場 <span className="text-xs font-semibold text-ink-muted">イベントと違う会場の場合のみ</span>

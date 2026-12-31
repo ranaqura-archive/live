@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { appearanceSummaries, getEvent, getSetlists, listAppearancesForEvent } from "@/lib/db";
 import { formatDotDate, isUpcoming, prefectureShort, stageTimeOf, weekdayEn } from "@/lib/format";
+import { stageGroups } from "@/lib/types";
 import { SITE } from "@/lib/site";
 import { GamePanel } from "@/components/ui/GamePanel";
 import { EventTypeChip } from "@/components/events/EventTypeChip";
@@ -33,6 +34,10 @@ export default async function EventDetailPage({ params }: PageProps) {
   const appearances = await listAppearancesForEvent(event.id);
   const items = await getSetlists(appearances.map((a) => a.id));
   const multiple = appearances.length > 1;
+  const stages = stageGroups(appearances);
+  // Sets on the same stage are one stage; they are shown in their own boxes under the same number.
+  const sameStageSets = Math.max(...stages.map((g) => g.length));
+  const stageOf = (i: number) => appearances.slice(0, i + 1).filter((a) => !a.same_stage).length;
   const pref = prefectureShort(event.venue_prefecture);
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
     [event.venue_name, event.venue_prefecture, event.venue_city, event.venue_address].filter(Boolean).join(" "),
@@ -55,7 +60,12 @@ export default async function EventDetailPage({ params }: PageProps) {
           <span className={`pixel text-xs ${isUpcoming(event.event_date) ? "text-mint-deep" : "text-ink-muted"}`}>
             {isUpcoming(event.event_date) ? "UPCOMING" : "PAST"}
           </span>
-          {multiple && <span className="pixel rounded-full border-2 border-lav bg-white/80 px-2.5 py-1 text-xs text-ink">{appearances.length} STAGES</span>}
+          {stages.length > 1 && (
+            <span className="pixel rounded-full border-2 border-lav bg-white/80 px-2.5 py-1 text-xs text-ink">{stages.length} STAGES</span>
+          )}
+          {sameStageSets > 1 && (
+            <span className="pixel rounded-full border-2 border-lav bg-white/80 px-2.5 py-1 text-xs text-ink">同一ステージ {sameStageSets}ライブ</span>
+          )}
         </div>
         <h1 className="mt-3 text-2xl font-black leading-tight sm:text-3xl">{event.title}</h1>
 
@@ -78,9 +88,11 @@ export default async function EventDetailPage({ params }: PageProps) {
             </a>
           </Info>
           <Info label="持ち時間" en="PLAY TIME">
-            {multiple ? (
-              <span className="text-xs font-semibold text-ink-soft">ステージごとに下へ表示（{appearances.length}ステージ）</span>
-            ) : appearances[0] && stageTimeOf(appearances[0]).label ? (
+            {stages.length > 1 ? (
+              <span className="text-xs font-semibold text-ink-soft">ステージごとに下へ表示（{stages.length}ステージ）</span>
+            ) : sameStageSets > 1 ? (
+              <span className="text-xs font-semibold text-ink-soft">同一ステージで{sameStageSets}ライブ（ライブごとに下へ表示）</span>
+            ) : appearances[0] && (stageTimeOf(appearances[0]).label || stageTimeOf(appearances[0]).minutes) ? (
               <StageTimeBadge time={stageTimeOf(appearances[0])} />
             ) : (
               <span className="font-bold text-ink-muted">未登録</span>
@@ -122,7 +134,7 @@ export default async function EventDetailPage({ params }: PageProps) {
           <span className="pixel mt-1 text-xs text-ink-soft">TRACKS</span>
         </h2>
         {appearances.map((a, i) => (
-          <AppearanceBlock key={a.id} appearance={a} items={items.get(a.id) ?? []} multiple={multiple} index={i} />
+          <AppearanceBlock key={a.id} appearance={a} items={items.get(a.id) ?? []} multiple={multiple} stage={stageOf(i)} index={i} />
         ))}
         {items.size > 0 && (
           <p className="text-xs font-semibold text-ink-muted">

@@ -10,6 +10,8 @@
 //   No. | 日付 | ライブ | 持ち時間 (minutes | 単独 | "") | 曲数 | SE (〇/×) | 1 … 25 (song order)
 // Song cells: "MC" = MC row, "EN" = encore starts, "x" = end, "曲名(メモ)" = note.
 // A row without No. / 日付 / ライブ that continues a setlist is a second stage of the previous row.
+// Events listed in SAME_STAGE_SETS instead played several sets on one stage there: every row stays its own
+// appearance (labelled 1本目 / 2本目), the following ones flagged same_stage = 1.
 // Stages of the same event on the same date (rows with the same name and date) become one event with several
 // appearances. An event that continues on later days is registered as one event per day.
 //
@@ -364,6 +366,23 @@ const STAGE_FIXES = {
   "Mr.&Ms.BOX!!!@2026-09-18": { venues: ["Spotify O-WEST", "duo MUSIC EXCHANGE"], labels: ["Ms.BOX", "Mr.BOX"] },
 };
 
+/**
+ * Events whose extra rows are not another stage but more sets on the same stage. Every row stays its own
+ * appearance (labelled 1本目 / 2本目 …, own 持ち時間 / SE / setlist); the sets after the first are flagged
+ * same_stage = 1 so the site shows them in their own boxes but counts them as one stage.
+ * Key: "<ライブ名>@<date>" (〜 and ～ are treated alike).
+ */
+const unifyDashes = (s) => s.replace(/[〜～]/g, "～");
+const SAME_STAGE_SETS = new Set(
+  [
+    "Blooming Day vol.2 -Valentine-@2026-02-14",
+    "Blooming Night vol.3 - EARLY SUMMER -@2026-06-18",
+    "でびぱっぱ夏祭2026～東の陣～@2026-08-22",
+  ].map(unifyDashes),
+);
+const sameStageKey = (name, date) => unifyDashes(`${name}@${date}`);
+const minutesOf = (rec) => (/^\d+$/.test(rec.time) ? Number(rec.time) : null);
+
 const venuesNeeded = new Map();
 const events = [];
 const appearances = [];
@@ -376,6 +395,7 @@ for (const rec of records.filter((r) => !r.continuation)) rec.appId = nextAppId+
 for (const rec of records.filter((r) => r.continuation)) rec.appId = nextAppId++;
 
 const appliedFixes = [];
+const sameStageSets = new Set();
 
 for (const group of ordered) {
   const first = group.records[0];
@@ -399,10 +419,15 @@ for (const group of ordered) {
     venue: venue.name,
   });
 
+  // Sets on the same stage (SAME_STAGE_SETS) are labelled 1本目 / 2本目 … and all but the first flagged.
+  const stageKey = sameStageKey(group.name, group.date);
+  const sameStage = SAME_STAGE_SETS.has(stageKey);
+  if (sameStage) sameStageSets.add(stageKey);
+
   group.records.forEach((rec, i) => {
     const multiple = group.records.length > 1;
-    const label = fix?.labels?.[i] ?? (!multiple ? null : `${i + 1}回目`);
-    const minutes = /^\d+$/.test(rec.time) ? Number(rec.time) : null;
+    const label = fix?.labels?.[i] ?? (!multiple ? null : sameStage ? `${i + 1}本目` : `${i + 1}回目`);
+    const minutes = minutesOf(rec);
     const note = rec.time && minutes === null ? `持ち時間: ${rec.time}` : null;
     let stageVenue = null;
     if (rec.venue && rec.venue !== venue.name) {
@@ -420,6 +445,7 @@ for (const group of ordered) {
       uses_se: rec.se === "〇" ? 1 : rec.se === "×" ? 0 : null,
       note,
       stage_venue: stageVenue,
+      same_stage: sameStage && i > 0 ? 1 : 0,
       source_no: rec.no,
     });
     rec.items.forEach((item, position) => setlistRows.push({ appId, position, ...item }));
@@ -449,9 +475,10 @@ if (appearancesFrom === null) {
 lines.push("-- Apply with: npm run db:import  (local)  /  npm run db:import -- --remote  (production)");
 lines.push("");
 
+const APPEARANCE_COLUMNS = "(id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id, same_stage)";
 const appearanceInsert = (a) => {
   const venueId = a.stage_venue ? `(SELECT id FROM venues WHERE name = ${q(a.stage_venue)})` : "NULL";
-  return `${a.id}, ${a.event_id}, ${a.position}, ${q(a.label)}, ${q(a.date)}, ${a.stage_minutes ?? "NULL"}, ${a.uses_se ?? "NULL"}, ${q(a.note)}, ${venueId}`;
+  return `${a.id}, ${a.event_id}, ${a.position}, ${q(a.label)}, ${q(a.date)}, ${a.stage_minutes ?? "NULL"}, ${a.uses_se ?? "NULL"}, ${q(a.note)}, ${venueId}, ${a.same_stage}`;
 };
 const SETLIST_INSERT = "INSERT INTO setlist_items (appearance_id, position, title, section, note)";
 
@@ -470,11 +497,9 @@ if (appearancesFrom === null) {
     );
   }
   lines.push("");
-  lines.push("-- appearances (one per stage / day; venue_id only when the stage is at another venue than the event)");
+  lines.push("-- appearances (one per stage / set; venue_id only when the stage is at another venue than the event, same_stage = 1 for a further set on the same stage)");
   for (const a of emitted) {
-    lines.push(
-      `INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)\nVALUES (${appearanceInsert(a)});`,
-    );
+    lines.push(`INSERT INTO appearances ${APPEARANCE_COLUMNS}\nVALUES (${appearanceInsert(a)});`);
   }
   lines.push("");
   lines.push("-- setlist rows");
@@ -488,17 +513,17 @@ if (appearancesFrom === null) {
 } else {
   // Stages of the same events that were imported earlier get the position / label of a fresh import
   // ("1回目" once a second stage exists).
-  lines.push("-- stages imported earlier: position / label as in a fresh import");
+  lines.push("-- stages imported earlier: position / label / same_stage as in a fresh import");
   const earlier = appearances.filter((a) => a.id < appearancesFrom && emitted.some((e) => e.event_id === a.event_id));
   for (const a of earlier) {
-    lines.push(`UPDATE appearances SET position = ${a.position}, label = ${q(a.label)} WHERE id = ${a.id} AND event_id = ${a.event_id};`);
+    lines.push(
+      `UPDATE appearances SET position = ${a.position}, label = ${q(a.label)}, same_stage = ${a.same_stage} WHERE id = ${a.id} AND event_id = ${a.event_id};`,
+    );
   }
   lines.push("");
   lines.push("-- appearances added after the first import");
   for (const a of emitted) {
-    lines.push(
-      `INSERT OR IGNORE INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)\nVALUES (${appearanceInsert(a)});`,
-    );
+    lines.push(`INSERT OR IGNORE INTO appearances ${APPEARANCE_COLUMNS}\nVALUES (${appearanceInsert(a)});`);
   }
   lines.push("");
   lines.push("-- their setlist rows (one statement per row so a re-run inserts nothing)");
@@ -523,7 +548,7 @@ writeFileSync(outPath, lines.join("\n"), "utf8");
 
 /* ---------- report ---------- */
 
-const multi = groups.filter((g) => g.records.length > 1);
+const multi = groups.filter((g) => g.records.length > 1 && !SAME_STAGE_SETS.has(sameStageKey(g.name, g.date)));
 const multiDay = groups.filter((g) => g.continues);
 const unknown = events.filter((e) => e.venue === UNKNOWN_VENUE.name);
 const staged = appearances.filter((a) => a.stage_venue);
@@ -535,6 +560,11 @@ console.log(`venue matches: ${Object.entries(matchKinds).map(([k, v]) => `${k}=$
 console.log(`event types: ${Object.entries(typeCounts).map(([k, v]) => `${k}=${v}`).join(" ")}`);
 console.log(`events with several stages on the same day: ${multi.length}`);
 for (const g of multi) console.log(`  - ${g.name} ${g.date}: ${g.records.length} stages`);
+console.log(`several sets on the same stage, one stage with one appearance per set (SAME_STAGE_SETS): ${sameStageSets.size}`);
+for (const key of sameStageSets) console.log(`  - ${key}: ${groups.find((g) => sameStageKey(g.name, g.date) === key).records.length} sets`);
+for (const key of SAME_STAGE_SETS) {
+  if (!sameStageSets.has(key)) warnings.push(`SAME_STAGE_SETS: no event "${key}" in the sheet`);
+}
 const continuations = appearances.filter((a) => a.source_no === null);
 console.log(`second stages from continuation rows (no No. in the sheet): ${continuations.length}`);
 for (const a of continuations) {

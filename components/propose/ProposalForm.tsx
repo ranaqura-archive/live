@@ -89,7 +89,7 @@ export function ProposalForm({ entries, songs, defaultAppearanceId, defaultEvent
           ))}
         </select>
         <p className="mt-1 text-xs font-semibold text-ink-muted">
-          複数ステージに立ったライブは、ステージごとに選択できます。
+          複数ステージに立ったライブや、同一ステージで複数回出演したライブ（1本目・2本目）は、出演ごとに選択できます。
         </p>
         <FieldError message={state.errors?.appearanceId} />
       </div>

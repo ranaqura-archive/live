@@ -149,7 +149,8 @@ export async function getStats(): Promise<{ events: number; venues: number; setl
     .prepare(
       `SELECT (SELECT COUNT(*) FROM events) AS events,
               (SELECT COUNT(*) FROM venues) AS venues,
-              (SELECT COUNT(DISTINCT appearance_id) FROM setlist_items) AS setlists,
+              (SELECT COUNT(*) FROM appearances a
+                WHERE EXISTS (SELECT 1 FROM setlist_items s WHERE s.appearance_id = a.id)) AS setlists,
               (SELECT COUNT(*) FROM setlist_proposals WHERE status = 'pending') AS pending`,
     )
     .first<{ events: number; venues: number; setlists: number; pending: number }>();
@@ -184,14 +185,15 @@ export async function getAppearance(id: number): Promise<AppearanceWithEvent | n
   return event ? { ...a, event } : null;
 }
 
-/** eventId → number of stages, songs (MC excluded) and whether any setlist exists. */
+/** eventId → number of stages (sets on the same stage count once), sets, songs (MC excluded) and whether any setlist exists. */
 export async function appearanceSummaries(eventIds: number[]): Promise<Map<number, AppearanceSummary>> {
   const map = new Map<number, AppearanceSummary>();
   for (const part of chunks(eventIds)) {
     const { results } = await db()
       .prepare(
         `SELECT a.event_id,
-                COUNT(DISTINCT a.id) AS count,
+                COUNT(DISTINCT CASE WHEN a.same_stage = 0 THEN a.id END) AS count,
+                COUNT(DISTINCT a.id) AS sets,
                 COUNT(CASE WHEN s.section != 'mc' THEN s.id END) AS songs
          FROM appearances a
          LEFT JOIN setlist_items s ON s.appearance_id = a.id
@@ -199,8 +201,9 @@ export async function appearanceSummaries(eventIds: number[]): Promise<Map<numbe
          GROUP BY a.event_id`,
       )
       .bind(...part)
-      .all<{ event_id: number; count: number; songs: number }>();
-    for (const r of results) map.set(r.event_id, { count: r.count, songs: r.songs, hasSetlist: r.songs > 0 });
+      .all<{ event_id: number; count: number; sets: number; songs: number }>();
+    for (const r of results)
+      map.set(r.event_id, { count: r.count, sets: r.sets, songs: r.songs, hasSetlist: r.songs > 0 });
   }
   return map;
 }
@@ -269,14 +272,22 @@ export async function listRecentSetlists(limit = 5): Promise<RecentSetlist[]> {
 
 export type VenueWithCount = Venue & { event_count: number };
 
+/**
+ * Events per venue in one pass (the event's own venue + the venue of any of its stages). A correlated
+ * COUNT (…) OR EXISTS (…) per venue would scan the events table once per venue, which on D1's free tier
+ * (5 million rows read a day) used up the daily quota after about 150 list views.
+ */
 export async function listVenues(): Promise<VenueWithCount[]> {
   const { results } = await db()
     .prepare(
-      `SELECT v.*,
-              (SELECT COUNT(*) FROM events e
-                WHERE e.venue_id = v.id
-                   OR EXISTS (SELECT 1 FROM appearances a WHERE a.event_id = e.id AND a.venue_id = v.id)) AS event_count
-       FROM venues v ORDER BY v.prefecture ASC, v.kana ASC, v.name ASC`,
+      `SELECT v.*, COUNT(av.event_id) AS event_count
+       FROM venues v
+       LEFT JOIN (SELECT e.id AS event_id, e.venue_id AS venue_id FROM events e
+                  UNION
+                  SELECT e.id, a.venue_id FROM appearances a JOIN events e ON e.id = a.event_id
+                  WHERE a.venue_id IS NOT NULL) av ON av.venue_id = v.id
+       GROUP BY v.id
+       ORDER BY v.prefecture ASC, v.kana ASC, v.name ASC`,
     )
     .all<VenueWithCount>();
   return results;
@@ -306,6 +317,7 @@ export async function listAppearanceYears(): Promise<number[]> {
 
 export interface YearSummary {
   events: number;
+  /** Stages; sets on the same stage count once. */
   stages: number;
   /** Different songs performed. */
   songs: number;
@@ -316,7 +328,8 @@ export interface YearSummary {
 export async function getYearSummary(year: number): Promise<YearSummary> {
   const row = await db()
     .prepare(
-      `SELECT COUNT(DISTINCT a.event_id) AS events, COUNT(DISTINCT a.id) AS stages,
+      `SELECT COUNT(DISTINCT a.event_id) AS events,
+              COUNT(DISTINCT CASE WHEN a.same_stage = 0 THEN a.id END) AS stages,
               COUNT(DISTINCT CASE WHEN s.section != 'mc' THEN s.title END) AS songs,
               COUNT(CASE WHEN s.section != 'mc' THEN s.id END) AS performances
        FROM appearances a
@@ -333,7 +346,7 @@ export interface VenueRankingRow {
   name: string;
   prefecture: string | null;
   city: string | null;
-  /** Stages performed at this venue. */
+  /** Stages performed at this venue (sets on the same stage count once). */
   stages: number;
   /** Distinct events; an event with several stages here counts once. */
   events: number;
@@ -344,7 +357,7 @@ export async function venueRanking(year: number): Promise<VenueRankingRow[]> {
   const { results } = await db()
     .prepare(
       `SELECT v.id AS venue_id, v.name, v.prefecture, v.city,
-              COUNT(*) AS stages, COUNT(DISTINCT a.event_id) AS events
+              COUNT(DISTINCT CASE WHEN a.same_stage = 0 THEN a.id END) AS stages, COUNT(DISTINCT a.event_id) AS events
        FROM appearances a
        JOIN events e ON e.id = a.event_id
        JOIN venues v ON v.id = COALESCE(a.venue_id, e.venue_id)
@@ -640,6 +653,7 @@ export async function saveAppearances(eventId: number, appearances: AppearanceIn
       app.usesSe === undefined ? null : app.usesSe ? 1 : 0,
       app.note ?? null,
       app.venueId ?? null,
+      app.sameStage ? 1 : 0,
       now(),
     ];
     if (app.id) {
@@ -648,7 +662,8 @@ export async function saveAppearances(eventId: number, appearances: AppearanceIn
         db()
           .prepare(
             `UPDATE appearances SET position = ?, label = ?, event_date = ?, stage_start = ?, stage_end = ?,
-               stage_minutes = ?, uses_se = ?, note = ?, venue_id = ?, updated_at = ? WHERE id = ? AND event_id = ?`,
+               stage_minutes = ?, uses_se = ?, note = ?, venue_id = ?, same_stage = ?, updated_at = ?
+             WHERE id = ? AND event_id = ?`,
           )
           .bind(...values, app.id, eventId),
       );
@@ -656,8 +671,9 @@ export async function saveAppearances(eventId: number, appearances: AppearanceIn
       statements.push(
         db()
           .prepare(
-            `INSERT INTO appearances (event_id, position, label, event_date, stage_start, stage_end, stage_minutes, uses_se, note, venue_id, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            `INSERT INTO appearances (event_id, position, label, event_date, stage_start, stage_end, stage_minutes,
+                                      uses_se, note, venue_id, same_stage, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           )
           .bind(eventId, ...values),
       );

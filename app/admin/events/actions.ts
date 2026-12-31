@@ -28,6 +28,7 @@ function appearancesFromForm(formData: FormData) {
     usesSe: get(i, "usesSe") === "" ? undefined : get(i, "usesSe") === "1",
     note: get(i, "note") || undefined,
     venueId: get(i, "venueId"),
+    sameStage: formData.get(`apps[${i}][sameStage]`) === "on",
     items: rowsFromForm(formData, `apps[${i}][items]`),
     clear: formData.get(`apps[${i}][clear]`) === "on",
   }));

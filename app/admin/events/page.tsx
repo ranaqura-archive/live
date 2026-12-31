@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { appearanceSummaries, listAllEvents, listAppearancesForEvents } from "@/lib/db";
 import { formatDotDate, isUpcoming, weekdayEn } from "@/lib/format";
+import { stageGroups } from "@/lib/types";
 import { EventTypeChip } from "@/components/events/EventTypeChip";
 import { GamePanel } from "@/components/ui/GamePanel";
 import { GameButton } from "@/components/ui/GameButton";
@@ -61,6 +62,8 @@ export default async function AdminEventsPage({
             const play = apps
               .map((a) => (a.stage_start && a.stage_end ? `${a.stage_start}–${a.stage_end}` : a.stage_minutes ? `${a.stage_minutes}分` : "—"))
               .join(" / ");
+            const stages = stageGroups(apps).length;
+            const sameStageSets = Math.max(...stageGroups(apps).map((g) => g.length));
             return (
               <div key={e.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
                 <div className="min-w-0">
@@ -69,7 +72,10 @@ export default async function AdminEventsPage({
                     <span className="pixel text-ink-muted">{weekdayEn(e.event_date)}</span>
                     <EventTypeChip type={e.event_type} />
                     {isUpcoming(e.event_date) && <span className="pixel text-mint-deep">UPCOMING</span>}
-                    {apps.length > 1 && <span className="pixel rounded-full border-2 border-lav bg-lav px-2 py-0.5 text-[10px] text-ink">{apps.length} STAGES</span>}
+                    {stages > 1 && <span className="pixel rounded-full border-2 border-lav bg-lav px-2 py-0.5 text-[10px] text-ink">{stages} STAGES</span>}
+                    {sameStageSets > 1 && (
+                      <span className="pixel rounded-full border-2 border-aqua bg-white/80 px-2 py-0.5 text-[10px] text-ink">同一ステージ {sameStageSets}ライブ</span>
+                    )}
                   </div>
                   <Link href={`/admin/events/${e.id}/edit`} className="mt-0.5 block truncate text-sm font-extrabold hover:text-lav-deep">
                     {e.title}

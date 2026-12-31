@@ -12,23 +12,26 @@ const TONES: PanelTone[] = ["aqua", "candy", "mint", "lav", "cream"];
 interface AppearanceBlockProps {
   appearance: Appearance;
   items: SetlistItem[];
-  /** True when the event has several appearances: shows the STAGE n / label header. */
+  /** True when the event has several boxes: shows the STAGE n / SAME STAGE header. */
   multiple: boolean;
+  /** Number of the stage (1-based) this set was played on; sets on the same stage share it. */
+  stage: number;
   index: number;
 }
 
-/** One stage appearance on the public event page: 持ち時間, SE, and its setlist (or a CTA to propose one). */
-export function AppearanceBlock({ appearance, items, multiple, index }: AppearanceBlockProps) {
+/** One set on the public event page: 持ち時間, SE, and its setlist (or a CTA to propose one). Sets on the same
+ *  stage each get their own box, headed SAME STAGE instead of a stage number. */
+export function AppearanceBlock({ appearance, items, multiple, stage, index }: AppearanceBlockProps) {
   const songs = countSongs(items);
   const label = appearanceLabel(appearance, multiple);
-  const stage = stageTimeOf(appearance);
+  const stageTime = stageTimeOf(appearance);
 
   return (
     <GamePanel tone={multiple ? TONES[index % TONES.length] : "aqua"} className="p-4 sm:p-5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         {multiple && (
           <h3 className="text-lg font-black">
-            <span className="pixel mr-2 text-sm text-lav-deep">STAGE {index + 1}</span>
+            <span className="pixel mr-2 text-sm text-lav-deep">{appearance.same_stage ? "SAME STAGE" : `STAGE ${stage}`}</span>
             {label}
           </h3>
         )}
@@ -46,7 +49,7 @@ export function AppearanceBlock({ appearance, items, multiple, index }: Appearan
             <span aria-hidden>📍</span> {appearance.stage_venue_name}
           </Link>
         )}
-        <StageTimeBadge time={stage} />
+        <StageTimeBadge time={stageTime} />
         {appearance.uses_se !== null && (
           <span
             className={`pixel rounded-full border-2 px-2.5 py-1 text-xs ${
@@ -74,7 +77,7 @@ export function AppearanceBlock({ appearance, items, multiple, index }: Appearan
           <div className="rounded-2xl border-2 border-dashed border-aqua bg-white/60 p-5 text-center">
             <p className="pixel text-xs text-ink-muted">NO DATA</p>
             <p className="mt-1.5 text-sm font-semibold text-ink-soft">
-              この{multiple ? "ステージ" : "ライブ"}のセットリストはまだ登録されていません。
+              この{multiple && !appearance.same_stage ? "ステージ" : "ライブ"}のセットリストはまだ登録されていません。
               <br />
               現地に行った方は、覚えている曲順を申請してください！
             </p>
