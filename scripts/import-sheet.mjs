@@ -17,7 +17,7 @@
 //
 // Venue sheet (optional, same workbook unless --venues is given; header rows containing 日付 / ライブ / 会場):
 //   日付 | ライブ | 会場 | …   — per-date venue names. Records of the setlist sheet are matched by
-// date + name; events that only exist in the venue sheet are NOT registered.
+// date + name; entries that only exist there (オフ会, 特典会, …) become events of kind その他.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -276,7 +276,8 @@ if (flag("--venues") ?? sheets.some((s) => s !== setlistSheet && parseVenueSheet
     }
   }
   for (const e of venueEntries) {
-    if (!used.has(e)) venueOnly.push(`${e.date} ${e.name} @ ${e.venue}`);
+    // Entries without a setlist-sheet row (オフ会, 特典会, …) become events of kind その他 below.
+    if (!used.has(e) && !venueOnly.some((x) => x.date === e.date && x.name === e.name && x.venue === e.venue)) venueOnly.push(e);
   }
 } else {
   console.log("venue sheet: none — falling back to venue names found in event titles");
@@ -315,6 +316,8 @@ const VENUE_LOCATIONS = {
   harevutai: ["東京都", "渋谷区"], "Veats SHIBUYA": ["東京都", "渋谷区"], "Shibuya LOVEZ": ["東京都", "渋谷区"],
   WOMBLIVE: ["東京都", "渋谷区"], 代官山UNIT: ["東京都", "渋谷区"], "SHIBUYA WWW": ["東京都", "渋谷区"],
   "SHIBUYA WWWX": ["東京都", "渋谷区"], "SHIBUYA PLEASURE PLEASURE": ["東京都", "渋谷区"], 渋谷音楽堂: ["東京都", "渋谷区"],
+  // 会場シートにのみある行（特典会・チェキ会など）
+  "TKPガーデンシティ渋谷": ["東京都", "渋谷区"], "ふれあい貸し会議室 渋谷No.77": ["東京都", "渋谷区"],
   渋谷近未来会館: ["東京都", "渋谷区"], "渋谷CLUB QUATTRO": ["東京都", "渋谷区"], 渋谷ストリームホール: ["東京都", "渋谷区"],
   "shibuya eggman": ["東京都", "渋谷区"], "STAR LOUNGE": ["東京都", "渋谷区"], LIQUIDROOM: ["東京都", "渋谷区"],
   ベルサール渋谷: ["東京都", "渋谷区"], 原宿ストロボカフェ: ["東京都", "渋谷区"], 下北沢シャングリラ: ["東京都", "世田谷区"],
@@ -386,7 +389,7 @@ const appearances = [];
 const setlistRows = [];
 let EVENT_ID = 1000;
 // Numbered rows keep the ids they always had (10001… in sheet order); stages that only exist as a
-// continuation row get ids after them, so earlier ids never shift.
+// continuation row get ids after them, then the venue-sheet-only events, so earlier ids never shift.
 let nextAppId = 10001;
 for (const rec of records.filter((r) => !r.continuation)) rec.appId = nextAppId++;
 for (const rec of records.filter((r) => r.continuation)) rec.appId = nextAppId++;
@@ -449,6 +452,32 @@ for (const group of ordered) {
   });
 }
 
+// Entries of the venue sheet without a setlist-sheet row (オフ会, 特典会, …) are events of kind その他 with
+// one appearance and no 持ち時間 / setlist. They follow the setlist-sheet events in sheet order, so their
+// ids only ever grow.
+const otherEvents = [];
+for (const entry of venueOnly) {
+  const venue = venueOf(entry.venue);
+  venuesNeeded.set(venue.name, venue);
+  const eventId = ++EVENT_ID;
+  const appId = nextAppId++;
+  events.push({ id: eventId, title: entry.name, type: "other", date: entry.date, venue: venue.name });
+  appearances.push({
+    id: appId,
+    event_id: eventId,
+    position: 0,
+    label: null,
+    date: entry.date,
+    stage_minutes: null,
+    uses_se: null,
+    note: null,
+    stage_venue: null,
+    same_stage: 0,
+    source_no: null,
+  });
+  otherEvents.push(`${entry.date} ${entry.name} @ ${venue.name} (event ${eventId}, appearance ${appId})`);
+}
+
 /* ---------- emit SQL ---------- */
 
 // --appearances-from ID: emit only appearances with that id or higher (stages added to the sheet
@@ -508,6 +537,24 @@ if (appearancesFrom === null) {
     lines.push(`${SETLIST_INSERT}\nVALUES\n${values.join(",\n")};`);
   }
 } else {
+  // Events the emitted appearances belong to (new ones, e.g. from the venue sheet) and their venues.
+  const emittedEvents = events.filter((e) => emitted.some((a) => a.event_id === e.id));
+  const emittedVenues = new Map(emittedEvents.map((e) => [e.venue, venuesNeeded.get(e.venue)]));
+  lines.push("-- venues of the events added after the first import (only when missing)");
+  for (const v of emittedVenues.values()) {
+    if (!v) continue;
+    lines.push(
+      `INSERT INTO venues (name, prefecture, city, note)\nSELECT ${q(v.name)}, ${q(v.prefecture)}, ${q(v.city)}, ${q(v.note ?? null)}\nWHERE NOT EXISTS (SELECT 1 FROM venues WHERE name = ${q(v.name)});`,
+    );
+  }
+  lines.push("");
+  lines.push("-- events added after the first import (events that exist already are left as they are)");
+  for (const e of emittedEvents) {
+    lines.push(
+      `INSERT OR IGNORE INTO events (id, title, event_type, event_date, venue_id)\nSELECT ${e.id}, ${q(e.title)}, ${q(e.type)}, ${q(e.date)}, (SELECT id FROM venues WHERE name = ${q(e.venue)});`,
+    );
+  }
+  lines.push("");
   // Stages of the same events that were imported earlier get the position / label of a fresh import
   // ("1回目" once a second stage exists).
   lines.push("-- stages imported earlier: position / label / same_stage as in a fresh import");
@@ -576,8 +623,8 @@ console.log(`stage fixes applied (STAGE_FIXES): ${appliedFixes.length}`);
 for (const line of appliedFixes) console.log(`  - ${line}`);
 console.log(`venues used: ${venuesNeeded.size} (without prefecture: ${[...venuesNeeded.values()].filter((v) => !v.prefecture).map((v) => v.name).join(", ") || "none"})`);
 console.log(`events placed in "${UNKNOWN_VENUE.name}": ${unknown.length}${unknown.length ? " → " + unknown.map((e) => `${e.date.slice(5)} ${e.title}`).join(", ") : ""}`);
-console.log(`venue sheet only (not registered): ${venueOnly.length}`);
-for (const line of venueOnly) console.log(`  - ${line}`);
+console.log(`venue sheet only, registered as その他 (no 持ち時間 / setlist): ${otherEvents.length}`);
+for (const line of otherEvents) console.log(`  - ${line}`);
 console.log(`wrote ${outPath}`);
 if (warnings.length) {
   console.log(`\nwarnings (${warnings.length}):`);

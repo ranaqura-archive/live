@@ -70,10 +70,11 @@ export function EventCard({ event, appearances, summary, stageNote }: EventCardP
             同一ステージ {sameStageSets}ライブ
           </span>
         )}
+        {/* その他 (オフ会, 特典会, …) never has a setlist, so it gets no "未登録" pill. */}
         {summary &&
           (summary.songs > 0 ? (
             <span className="rounded-full border-2 border-lav bg-lav px-2.5 py-1 text-xs font-bold text-ink">♪ 全{summary.songs}曲</span>
-          ) : (
+          ) : event.event_type === "other" ? null : (
             <span className={PILL}>セットリスト未登録</span>
           ))}
       </div>

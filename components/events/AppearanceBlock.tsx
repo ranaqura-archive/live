@@ -17,11 +17,13 @@ interface AppearanceBlockProps {
   /** Number of the stage (1-based) this set was played on; sets on the same stage share it. */
   stage: number;
   index: number;
+  /** False for events without setlists by nature (その他: オフ会, 特典会, …): no proposal CTA. */
+  proposable?: boolean;
 }
 
 /** One set on the public event page: 持ち時間, SE, and its setlist (or a CTA to propose one). Sets on the same
  *  stage each get their own box, headed SAME STAGE instead of a stage number. */
-export function AppearanceBlock({ appearance, items, multiple, stage, index }: AppearanceBlockProps) {
+export function AppearanceBlock({ appearance, items, multiple, stage, index, proposable = true }: AppearanceBlockProps) {
   const songs = countSongs(items);
   const label = appearanceLabel(appearance, multiple);
   const stageTime = stageTimeOf(appearance);
@@ -73,7 +75,7 @@ export function AppearanceBlock({ appearance, items, multiple, stage, index }: A
               </GameButton>
             </div>
           </>
-        ) : (
+        ) : proposable ? (
           <div className="rounded-2xl border-2 border-dashed border-aqua bg-white/60 p-5 text-center">
             <p className="pixel text-xs text-ink-muted">NO DATA</p>
             <p className="mt-1.5 text-sm font-semibold text-ink-soft">
@@ -87,6 +89,10 @@ export function AppearanceBlock({ appearance, items, multiple, stage, index }: A
               </GameButton>
             </div>
           </div>
+        ) : (
+          <p className="pixel rounded-2xl border-2 border-dashed border-aqua bg-white/60 p-4 text-center text-xs text-ink-muted">
+            セットリストの登録対象外のイベントです
+          </p>
         )}
       </div>
     </GamePanel>

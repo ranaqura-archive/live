@@ -41,7 +41,9 @@ export default async function ProposePage({
     );
   }
 
-  const [appearances, songs] = await Promise.all([listAllAppearances(), listSongs()]);
+  const [allAppearances, songs] = await Promise.all([listAllAppearances(), listSongs()]);
+  // その他 (オフ会, 特典会, …) has no setlist to propose.
+  const appearances = allAppearances.filter((a) => a.event.event_type !== "other");
   const countPerEvent = new Map<number, number>();
   for (const a of appearances) countPerEvent.set(a.event_id, (countPerEvent.get(a.event_id) ?? 0) + 1);
   const entries: PickerEntry[] = appearances.map((a) => ({

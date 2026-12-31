@@ -316,6 +316,7 @@ export async function listAppearanceYears(): Promise<number[]> {
 }
 
 export interface YearSummary {
+  /** Live events (その他 — オフ会, 特典会, … — is left out of the rankings). */
   events: number;
   /** Stages; sets on the same stage count once. */
   stages: number;
@@ -333,8 +334,9 @@ export async function getYearSummary(year: number): Promise<YearSummary> {
               COUNT(DISTINCT CASE WHEN s.section != 'mc' THEN s.title END) AS songs,
               COUNT(CASE WHEN s.section != 'mc' THEN s.id END) AS performances
        FROM appearances a
+       JOIN events e ON e.id = a.event_id
        LEFT JOIN setlist_items s ON s.appearance_id = a.id
-       WHERE substr(a.event_date, 1, 4) = ? AND a.event_date <= ?`,
+       WHERE substr(a.event_date, 1, 4) = ? AND a.event_date <= ? AND e.event_type != 'other'`,
     )
     .bind(String(year), todayJST())
     .first<YearSummary>();
@@ -352,7 +354,8 @@ export interface VenueRankingRow {
   events: number;
 }
 
-/** Venues by the number of stages performed there in the year (a stage at another venue than its event counts there). */
+/** Venues by the number of stages performed there in the year (a stage at another venue than its event counts
+ *  there; その他 events are left out). */
 export async function venueRanking(year: number): Promise<VenueRankingRow[]> {
   const { results } = await db()
     .prepare(
@@ -361,7 +364,7 @@ export async function venueRanking(year: number): Promise<VenueRankingRow[]> {
        FROM appearances a
        JOIN events e ON e.id = a.event_id
        JOIN venues v ON v.id = COALESCE(a.venue_id, e.venue_id)
-       WHERE substr(a.event_date, 1, 4) = ? AND a.event_date <= ?
+       WHERE substr(a.event_date, 1, 4) = ? AND a.event_date <= ? AND e.event_type != 'other'
        GROUP BY v.id
        ORDER BY stages DESC, events DESC, v.name ASC`,
     )

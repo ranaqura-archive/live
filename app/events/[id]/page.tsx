@@ -129,7 +129,15 @@ export default async function EventDetailPage({ params }: PageProps) {
           <span className="pixel mt-1 text-xs text-ink-soft">TRACKS</span>
         </h2>
         {appearances.map((a, i) => (
-          <AppearanceBlock key={a.id} appearance={a} items={items.get(a.id) ?? []} multiple={multiple} stage={stageOf(i)} index={i} />
+          <AppearanceBlock
+            key={a.id}
+            appearance={a}
+            items={items.get(a.id) ?? []}
+            multiple={multiple}
+            stage={stageOf(i)}
+            index={i}
+            proposable={event.event_type !== "other"}
+          />
         ))}
         {items.size > 0 && (
           <p className="text-xs font-semibold text-ink-muted">
