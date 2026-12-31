@@ -98,11 +98,6 @@ export default async function EventDetailPage({ params }: PageProps) {
               <span className="font-bold text-ink-muted">未登録</span>
             )}
           </Info>
-          <Info label="開場 / 開演" en="OPEN / START">
-            <span className="font-bold">
-              {event.open_time ?? "—"} / {event.start_time ?? "—"}
-            </span>
-          </Info>
           <Info label="チケット" en="TICKET">
             <span className="font-bold">{event.ticket_price ?? "—"}</span>
           </Info>

@@ -23,8 +23,8 @@ INSERT INTO venues (name, prefecture, city) VALUES
   ('harevutai', '東京都', '渋谷区'),
   ('Veats SHIBUYA', '東京都', '渋谷区');
 
-INSERT INTO events (title, event_type, event_date, open_time, start_time, venue_id, ticket_price, official_url)
-SELECT 'ラナキュラワンマンライブ2027「ハッピーニューラナキュラっ！」', 'one_man', '2027-01-12', '17:30', '18:30', id,
+INSERT INTO events (title, event_type, event_date, venue_id, ticket_price, official_url)
+SELECT 'ラナキュラワンマンライブ2027「ハッピーニューラナキュラっ！」', 'one_man', '2027-01-12', id,
        'Sチケット 8,000円 / Aチケット 2,000円', 'https://www.ranaqura.com'
 FROM venues WHERE name = 'Spotify O-EAST';
 

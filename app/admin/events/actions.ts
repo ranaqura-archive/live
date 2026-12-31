@@ -44,8 +44,6 @@ export async function saveEventAction(_prev: EventFormState, formData: FormData)
   const parsed = eventSchema.safeParse({
     title: formData.get("title"),
     eventType: formData.get("eventType"),
-    openTime: formData.get("openTime"),
-    startTime: formData.get("startTime"),
     venueId: formData.get("venueId"),
     ticketPrice: formData.get("ticketPrice"),
     officialUrl: formData.get("officialUrl"),
@@ -79,8 +77,6 @@ export async function saveEventAction(_prev: EventFormState, formData: FormData)
       title: value.title,
       eventType: value.eventType,
       eventDate,
-      openTime: value.openTime,
-      startTime: value.startTime,
       venueId: value.venueId,
       ticketPrice: value.ticketPrice,
       officialUrl: value.officialUrl,

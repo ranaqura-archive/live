@@ -70,8 +70,6 @@ export function EventCard({ event, appearances, summary, stageNote }: EventCardP
             同一ステージ {sameStageSets}ライブ
           </span>
         )}
-        <span className={PILL}>開場 {event.open_time ?? "—"}</span>
-        <span className={PILL}>開演 {event.start_time ?? "—"}</span>
         {summary &&
           (summary.songs > 0 ? (
             <span className="rounded-full border-2 border-lav bg-lav px-2.5 py-1 text-xs font-bold text-ink">♪ 全{summary.songs}曲</span>

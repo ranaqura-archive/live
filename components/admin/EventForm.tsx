@@ -30,8 +30,6 @@ export interface EventFormProps {
     id: number;
     title: string;
     eventType: (typeof EVENT_TYPES)[number];
-    openTime: string;
-    startTime: string;
     venueId: number;
     ticketPrice: string;
     officialUrl: string;
@@ -131,20 +129,6 @@ export function EventForm({ event, appearances, venues, songs }: EventFormProps)
           {venues.length === 0 && (
             <p className="mt-1 text-xs font-bold text-candy-deep">会場が未登録です。先に会場を登録してください。</p>
           )}
-        </div>
-        <div>
-          <label className={LABEL} htmlFor="openTime">
-            開場
-          </label>
-          <input id="openTime" name="openTime" type="time" defaultValue={event?.openTime ?? ""} className="field" />
-          <FieldError message={state.errors?.openTime} />
-        </div>
-        <div>
-          <label className={LABEL} htmlFor="startTime">
-            開演
-          </label>
-          <input id="startTime" name="startTime" type="time" defaultValue={event?.startTime ?? ""} className="field" />
-          <FieldError message={state.errors?.startTime} />
         </div>
         <div>
           <label className={LABEL} htmlFor="ticketPrice">

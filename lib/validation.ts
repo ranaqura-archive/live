@@ -62,8 +62,6 @@ export const appearanceSchema = z.object({
 export const eventSchema = z.object({
   title: z.string().trim().min(1, "イベント名を入力してください").max(120, "120文字以内で"),
   eventType: z.enum(EVENT_TYPES),
-  openTime: timeField(),
-  startTime: timeField(),
   venueId: z.coerce.number().int().positive("会場を選択してください"),
   ticketPrice: optionalText(80),
   officialUrl: urlField(),

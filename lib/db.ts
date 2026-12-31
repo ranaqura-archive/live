@@ -574,21 +574,11 @@ export async function deleteVenue(id: number): Promise<boolean> {
 /* ---------------- admin: events + appearances + setlists ---------------- */
 
 export async function saveEvent(input: EventInput, id?: number): Promise<number> {
-  const values = [
-    input.title,
-    input.eventType,
-    input.eventDate,
-    input.openTime ?? null,
-    input.startTime ?? null,
-    input.venueId,
-    input.ticketPrice ?? null,
-    input.officialUrl ?? null,
-    input.note ?? null,
-  ];
+  const values = [input.title, input.eventType, input.eventDate, input.venueId, input.ticketPrice ?? null, input.officialUrl ?? null, input.note ?? null];
   if (id) {
     await db()
       .prepare(
-        `UPDATE events SET title = ?, event_type = ?, event_date = ?, open_time = ?, start_time = ?, venue_id = ?,
+        `UPDATE events SET title = ?, event_type = ?, event_date = ?, venue_id = ?,
            ticket_price = ?, official_url = ?, note = ?, updated_at = ? WHERE id = ?`,
       )
       .bind(...values, now(), id)
@@ -597,8 +587,8 @@ export async function saveEvent(input: EventInput, id?: number): Promise<number>
   }
   const result = await db()
     .prepare(
-      `INSERT INTO events (title, event_type, event_date, open_time, start_time, venue_id, ticket_price, official_url, note)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO events (title, event_type, event_date, venue_id, ticket_price, official_url, note)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
     )
     .bind(...values)
     .run();

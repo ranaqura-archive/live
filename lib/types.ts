@@ -48,8 +48,7 @@ export interface EventRow {
   event_type: EventType;
   /** Date of the first appearance (YYYY-MM-DD). Kept in sync by the admin action. */
   event_date: string;
-  open_time: string | null;
-  start_time: string | null;
+  /** 開場 / 開演 are not recorded on the site (the DB columns exist but stay unused). */
   venue_id: number;
   ticket_price: string | null;
   official_url: string | null;
@@ -159,8 +158,6 @@ export interface EventInput {
   title: string;
   eventType: EventType;
   eventDate: string;
-  openTime?: string;
-  startTime?: string;
   venueId: number;
   ticketPrice?: string;
   officialUrl?: string;

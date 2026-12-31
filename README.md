@@ -26,7 +26,7 @@
 
 ```
 venues (会場)
-events (イベント: 名称・種別・会場・開場/開演・チケット・公式URL)
+events (イベント: 名称・種別・会場・チケット・公式URL。開場・開演は記録しません)
   └─ appearances (出演=ステージ: 日付・ラベル・持ち時間・SE・会場 ※イベントと違う会場の場合のみ)
        └─ setlist_items (採用済みセットリスト: 曲順・区分・メモ)
        └─ setlist_proposals (申請: pending / approved / rejected)

@@ -67,8 +67,6 @@ export default async function EditEventPage({ params }: PageProps) {
             id: event.id,
             title: event.title,
             eventType: event.event_type,
-            openTime: event.open_time ?? "",
-            startTime: event.start_time ?? "",
             venueId: event.venue_id,
             ticketPrice: event.ticket_price ?? "",
             officialUrl: event.official_url ?? "",
