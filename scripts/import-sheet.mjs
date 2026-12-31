@@ -2,12 +2,14 @@
 //
 //   node scripts/import-sheet.mjs <xlsx | csv | google-sheets-url> [--year 2026] [--out db/import/2026-setlists.sql]
 //                                   [--venues <xlsx | csv | url>] [--sheet NAME] [--venues-sheet NAME]
+//                                   [--appearances-from ID]   # only stages with that id or later (for an already imported database)
 //   npm run db:import              # apply the generated file to the local D1 (tracked in d1_imports)
 //   npm run db:import -- --remote  # apply to production
 //
 // Setlist sheet (header row containing "No." in the 2nd column):
 //   No. | 日付 | ライブ | 持ち時間 (minutes | 単独 | "") | 曲数 | SE (〇/×) | 1 … 25 (song order)
 // Song cells: "MC" = MC row, "EN" = encore starts, "x" = end, "曲名(メモ)" = note.
+// A row without No. / 日付 / ライブ that continues a setlist is a second stage of the previous row.
 // Stages of the same event on the same date (rows with the same name and date) become one event with several
 // appearances. An event that continues on later days is registered as one event per day.
 //
@@ -127,24 +129,12 @@ if (C.date < 0 || C.name < 0 || songCols.length === 0) {
 }
 
 const records = [];
-for (const row of rows.slice(headerIndex + 1)) {
-  const no = Number((row[C.no] ?? "").trim());
-  if (!Number.isInteger(no) || no <= 0) continue;
-  const rawDate = (row[C.date] ?? "").trim();
-  const date = parseDate(rawDate, year);
-  const name = (row[C.name] ?? "").trim().replace(/\s+/g, " ");
+
+/** 持ち時間 / SE / song cells of one sheet row. */
+function parseStage(row, label) {
   const time = (row[C.time] ?? "").trim();
   const declared = Number((row[C.count] ?? "").trim());
   const se = (row[C.se] ?? "").trim();
-
-  if (!rawDate && !name) {
-    if (songCols.some((i) => (row[i] ?? "").trim())) warnings.push(`No.${no}: setlist present but 日付/ライブ are empty — skipped`);
-    continue;
-  }
-  if (!date) {
-    warnings.push(`No.${no}: unreadable 日付 "${rawDate}" — skipped`);
-    continue;
-  }
 
   let section = "main";
   let encores = 0;
@@ -168,9 +158,43 @@ for (const row of rows.slice(headerIndex + 1)) {
   }
   const songs = items.filter((it) => it.section !== "mc").length;
   if (Number.isFinite(declared) && declared > 0 && songs !== declared) {
-    warnings.push(`No.${no} ${date} ${name}: 曲数=${declared} but ${songs} songs parsed`);
+    warnings.push(`${label}: 曲数=${declared} but ${songs} songs parsed`);
   }
-  records.push({ no, date, name, time, se, items, venue: null, match: null });
+  return { time, se, items, songs };
+}
+
+for (const row of rows.slice(headerIndex + 1)) {
+  const no = Number((row[C.no] ?? "").trim());
+  const hasSongs = songCols.some((i) => (row[i] ?? "").trim());
+  if (!Number.isInteger(no) || no <= 0) {
+    // A row without No. / 日付 / ライブ that continues the setlist is a second stage of the
+    // previous record, on the same date.
+    const previous = records.at(-1);
+    if (!previous || !hasSongs) continue;
+    records.push({
+      ...parseStage(row, `continuation of ${previous.date} ${previous.name}`),
+      no: null,
+      date: previous.date,
+      name: previous.name,
+      venue: null,
+      match: null,
+      continuation: true,
+    });
+    continue;
+  }
+  const rawDate = (row[C.date] ?? "").trim();
+  const date = parseDate(rawDate, year);
+  const name = (row[C.name] ?? "").trim().replace(/\s+/g, " ");
+
+  if (!rawDate && !name) {
+    if (hasSongs) warnings.push(`No.${no}: setlist present but 日付/ライブ are empty — skipped`);
+    continue;
+  }
+  if (!date) {
+    warnings.push(`No.${no}: unreadable 日付 "${rawDate}" — skipped`);
+    continue;
+  }
+  records.push({ ...parseStage(row, `No.${no} ${date} ${name}`), no, date, name, venue: null, match: null, continuation: false });
 }
 
 /* ---------- parse the venue sheet and attach venues ---------- */
@@ -258,8 +282,8 @@ if (flag("--venues") ?? sheets.some((s) => s !== setlistSheet && parseVenueSheet
 
 /* ---------- group into events → appearances ---------- */
 
-// Stages of the same event on the same date form one event with several stages;
-// an event that continues on later days becomes one event per day.
+// Stages of the same event on the same date form one event with several stages (the sheet records a
+// second stage of a day as a row without No.); an event that continues on later days becomes one event per day.
 const groups = [];
 for (const rec of records) {
   const last = groups.at(-1);
@@ -345,11 +369,11 @@ const events = [];
 const appearances = [];
 const setlistRows = [];
 let EVENT_ID = 1000;
-// Appearance ids follow the sheet order (the chronological order of the records) so they do not
-// depend on how the records are grouped into events.
-records.forEach((rec, i) => {
-  rec.appId = 10001 + i;
-});
+// Numbered rows keep the ids they always had (10001… in sheet order); stages that only exist as a
+// continuation row get ids after them, so earlier ids never shift.
+let nextAppId = 10001;
+for (const rec of records.filter((r) => !r.continuation)) rec.appId = nextAppId++;
+for (const rec of records.filter((r) => r.continuation)) rec.appId = nextAppId++;
 
 const appliedFixes = [];
 
@@ -404,48 +428,93 @@ for (const group of ordered) {
 
 /* ---------- emit SQL ---------- */
 
+// --appearances-from ID: emit only appearances with that id or higher (stages added to the sheet
+// after a database was imported) as a file that is safe to apply to that database.
+const appearancesFrom = flag("--appearances-from") ? Number(flag("--appearances-from")) : null;
+if (appearancesFrom !== null && !Number.isInteger(appearancesFrom)) throw new Error("--appearances-from needs an appearance id");
+const emitted = appearancesFrom === null ? appearances : appearances.filter((a) => a.id >= appearancesFrom);
+const emittedIds = new Set(emitted.map((a) => a.id));
+const emittedRows = appearancesFrom === null ? setlistRows : setlistRows.filter((r) => emittedIds.has(r.appId));
+
 const lines = [];
 lines.push(`-- Generated by scripts/import-sheet.mjs on ${new Date().toISOString().slice(0, 10)}`);
 lines.push(`-- Source: ${source}`);
-lines.push(`-- Year: ${year}  —  events: ${events.length}, appearances: ${appearances.length}, setlist rows: ${setlistRows.length}`);
+if (appearancesFrom === null) {
+  lines.push(`-- Year: ${year}  —  events: ${events.length}, appearances: ${appearances.length}, setlist rows: ${setlistRows.length}`);
+  lines.push("-- Ids are explicit (events from 1001, appearances from 10001) so the file is reproducible.");
+} else {
+  lines.push(`-- Year: ${year}  —  appearances from ${appearancesFrom} only: ${emitted.length} appearances, ${emittedRows.length} setlist rows.`);
+  lines.push("-- A database imported from the full file already contains them (INSERT OR IGNORE / NOT EXISTS make this a no-op there).");
+}
 lines.push("-- Apply with: npm run db:import  (local)  /  npm run db:import -- --remote  (production)");
-lines.push("-- Ids are explicit (events from 1001, appearances from 10001) so the file is reproducible.");
 lines.push("");
-lines.push("-- venues that do not exist yet (prefecture / city only where known)");
-for (const v of venuesNeeded.values()) {
-  lines.push(
-    `INSERT INTO venues (name, prefecture, city, note)\nSELECT ${q(v.name)}, ${q(v.prefecture)}, ${q(v.city)}, ${q(v.note ?? null)}\nWHERE NOT EXISTS (SELECT 1 FROM venues WHERE name = ${q(v.name)});`,
-  );
-}
-lines.push("");
-lines.push("-- events (venue resolved by name)");
-for (const e of events) {
-  lines.push(
-    `INSERT INTO events (id, title, event_type, event_date, venue_id)\nSELECT ${e.id}, ${q(e.title)}, ${q(e.type)}, ${q(e.date)}, (SELECT id FROM venues WHERE name = ${q(e.venue)});`,
-  );
-}
-lines.push("");
-lines.push("-- appearances (one per stage / day; venue_id only when the stage is at another venue than the event)");
-for (const a of appearances) {
+
+const appearanceInsert = (a) => {
   const venueId = a.stage_venue ? `(SELECT id FROM venues WHERE name = ${q(a.stage_venue)})` : "NULL";
-  lines.push(
-    `INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)\nVALUES (${a.id}, ${a.event_id}, ${a.position}, ${q(a.label)}, ${q(a.date)}, ${a.stage_minutes ?? "NULL"}, ${a.uses_se ?? "NULL"}, ${q(a.note)}, ${venueId});`,
-  );
-}
-lines.push("");
-lines.push("-- setlist rows");
-const chunk = 200;
-for (let i = 0; i < setlistRows.length; i += chunk) {
-  const values = setlistRows
-    .slice(i, i + chunk)
-    .map((r) => `(${r.appId}, ${r.position}, ${q(r.title)}, ${q(r.section)}, ${q(r.note)})`);
-  lines.push(`INSERT INTO setlist_items (appearance_id, position, title, section, note)\nVALUES\n${values.join(",\n")};`);
+  return `${a.id}, ${a.event_id}, ${a.position}, ${q(a.label)}, ${q(a.date)}, ${a.stage_minutes ?? "NULL"}, ${a.uses_se ?? "NULL"}, ${q(a.note)}, ${venueId}`;
+};
+const SETLIST_INSERT = "INSERT INTO setlist_items (appearance_id, position, title, section, note)";
+
+if (appearancesFrom === null) {
+  lines.push("-- venues that do not exist yet (prefecture / city only where known)");
+  for (const v of venuesNeeded.values()) {
+    lines.push(
+      `INSERT INTO venues (name, prefecture, city, note)\nSELECT ${q(v.name)}, ${q(v.prefecture)}, ${q(v.city)}, ${q(v.note ?? null)}\nWHERE NOT EXISTS (SELECT 1 FROM venues WHERE name = ${q(v.name)});`,
+    );
+  }
+  lines.push("");
+  lines.push("-- events (venue resolved by name)");
+  for (const e of events) {
+    lines.push(
+      `INSERT INTO events (id, title, event_type, event_date, venue_id)\nSELECT ${e.id}, ${q(e.title)}, ${q(e.type)}, ${q(e.date)}, (SELECT id FROM venues WHERE name = ${q(e.venue)});`,
+    );
+  }
+  lines.push("");
+  lines.push("-- appearances (one per stage / day; venue_id only when the stage is at another venue than the event)");
+  for (const a of emitted) {
+    lines.push(
+      `INSERT INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)\nVALUES (${appearanceInsert(a)});`,
+    );
+  }
+  lines.push("");
+  lines.push("-- setlist rows");
+  const chunk = 200;
+  for (let i = 0; i < emittedRows.length; i += chunk) {
+    const values = emittedRows
+      .slice(i, i + chunk)
+      .map((r) => `(${r.appId}, ${r.position}, ${q(r.title)}, ${q(r.section)}, ${q(r.note)})`);
+    lines.push(`${SETLIST_INSERT}\nVALUES\n${values.join(",\n")};`);
+  }
+} else {
+  // Stages of the same events that were imported earlier get the position / label of a fresh import
+  // ("1回目" once a second stage exists).
+  lines.push("-- stages imported earlier: position / label as in a fresh import");
+  const earlier = appearances.filter((a) => a.id < appearancesFrom && emitted.some((e) => e.event_id === a.event_id));
+  for (const a of earlier) {
+    lines.push(`UPDATE appearances SET position = ${a.position}, label = ${q(a.label)} WHERE id = ${a.id} AND event_id = ${a.event_id};`);
+  }
+  lines.push("");
+  lines.push("-- appearances added after the first import");
+  for (const a of emitted) {
+    lines.push(
+      `INSERT OR IGNORE INTO appearances (id, event_id, position, label, event_date, stage_minutes, uses_se, note, venue_id)\nVALUES (${appearanceInsert(a)});`,
+    );
+  }
+  lines.push("");
+  lines.push("-- their setlist rows (one statement per row so a re-run inserts nothing)");
+  for (const r of emittedRows) {
+    lines.push(
+      `${SETLIST_INSERT}\nSELECT ${r.appId}, ${r.position}, ${q(r.title)}, ${q(r.section)}, ${q(r.note)}\nWHERE NOT EXISTS (SELECT 1 FROM setlist_items WHERE appearance_id = ${r.appId} AND position = ${r.position});`,
+    );
+  }
 }
 lines.push("");
 lines.push("-- song master");
 const titles = [...new Set(setlistRows.filter((r) => r.section !== "mc" && r.title).map((r) => r.title))].sort();
-for (let i = 0; i < titles.length; i += chunk) {
-  lines.push(`INSERT INTO songs (title) VALUES\n${titles.slice(i, i + chunk).map((t) => `(${q(t)})`).join(",\n")}\nON CONFLICT(title) DO NOTHING;`);
+const emittedTitles = appearancesFrom === null ? titles : [...new Set(emittedRows.filter((r) => r.section !== "mc" && r.title).map((r) => r.title))].sort();
+const chunk = 200;
+for (let i = 0; i < emittedTitles.length; i += chunk) {
+  lines.push(`INSERT INTO songs (title) VALUES\n${emittedTitles.slice(i, i + chunk).map((t) => `(${q(t)})`).join(",\n")}\nON CONFLICT(title) DO NOTHING;`);
 }
 lines.push("");
 
@@ -466,6 +535,12 @@ console.log(`venue matches: ${Object.entries(matchKinds).map(([k, v]) => `${k}=$
 console.log(`event types: ${Object.entries(typeCounts).map(([k, v]) => `${k}=${v}`).join(" ")}`);
 console.log(`events with several stages on the same day: ${multi.length}`);
 for (const g of multi) console.log(`  - ${g.name} ${g.date}: ${g.records.length} stages`);
+const continuations = appearances.filter((a) => a.source_no === null);
+console.log(`second stages from continuation rows (no No. in the sheet): ${continuations.length}`);
+for (const a of continuations) {
+  const songs = setlistRows.filter((r) => r.appId === a.id && r.section !== "mc").length;
+  console.log(`  - ${events.find((e) => e.id === a.event_id).title} ${a.date} ${a.label ?? ""} (id ${a.id}): ${a.stage_minutes ?? "?"} min, ${songs} songs`);
+}
 console.log(`events spanning several days, registered as one event per day (+${multiDay.length} events):`);
 for (const g of multiDay) console.log(`  - ${g.name} ${g.date} (id ${events.find((e) => e.title === g.name && e.date === g.date)?.id})`);
 console.log(`stages at another venue than their event: ${staged.length}`);

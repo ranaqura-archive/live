@@ -98,10 +98,25 @@ npm run db:import
 - 取込済みのデータを後から直すときは、何度実行しても安全な UPDATE を書いたファイル（例: `db/import/2026-updates.sql`）を追加して `npm run db:import:remote` で適用します。ファイル名は `d1_imports` テーブルで管理されるため、同じファイルは 1 回しか実行されません
 - `MC` 行 / `EN`（アンコール開始）/ `x`（終端）/ `曲名(メモ)` を解析
 - **同じ日の同じライブは 1 イベント＋複数ステージ** として登録（「1回目」「2回目」）。日付がまたがる同名ライブは **1 日ずつ別イベント** にします（1 日目のイベント id は従来どおり）
+- **No. のない行**（日付・ライブ名も空で、曲だけが書かれた行）は、直前のライブの **同じ日の 2 ステージ目** として取り込みます
 - 同じ日のステージで会場が違う場合は、そのステージに会場を持ちます
 - `持ち時間` が数値なら持ち時間（分）、`単独` なら出演の備考に記録
 - 会場の都道府県・市区はスクリプト内の `VENUE_LOCATIONS` 表で補完します。表にない会場は空欄になるので、管理画面の会場編集で入力してください
 - 日付・ライブ名が空の行はスキップし、警告として表示します
+
+### 取込済み DB にステージを追加する
+
+スプレッドシートに後からステージ行が増えた場合は、全件ファイルを再生成したうえで、差分だけを書いたファイルも作ります。
+
+```bash
+# 全件ファイル（新規 DB 向き）を更新
+npm run import:sheet -- "<スプレッドシートのURL>" --year 2026
+# 取込済み DB 向けの差分（指定した出演 id 以降だけ。何度適用しても安全）
+npm run import:sheet -- "<スプレッドシートのURL>" --year 2026 --appearances-from 10161 --out db/import/2026-stage-continuations.sql
+npm run db:import        # ローカル / --remote で本番
+```
+
+差分には、追加されるステージと、同じイベントの既存ステージのラベル（「1回目」）が含まれます。
 
 ## デプロイ（Cloudflare Workers）
 
@@ -166,7 +181,7 @@ npm run deploy
 | `npm run db:migrate[:remote]` | `migrations/*.sql` を適用 |
 | `npm run db:seed[:remote]` | `db/seed.sql` を1回だけ適用 |
 | `npm run db:import[:remote]` | `db/import/*.sql` を1回だけ適用 |
-| `npm run import:sheet -- <URL or xlsx/csv> [--year YYYY] [--venues <URL or file>]` | スプレッドシート（セットリスト＋会場）から取込 SQL を生成 |
+| `npm run import:sheet -- <URL or xlsx/csv> [--year YYYY] [--venues <URL or file>] [--appearances-from ID --out file]` | スプレッドシート（セットリスト＋会場）から取込 SQL を生成。`--appearances-from` は取込済み DB 向けの差分 |
 
 ## ディレクトリ
 
