@@ -259,7 +259,7 @@ SELECT 1009, 'SHIBUYA STADIUM', 'joint', '2026-01-20', (SELECT id FROM venues WH
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1010, 'IDOLEAD', 'joint', '2026-01-25', (SELECT id FROM venues WHERE name = '東京キネマ倶楽部');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
-SELECT 1011, 'UTAGE FES Vol.4', 'fes', '2026-01-27', (SELECT id FROM venues WHERE name = 'Zepp Shinjuku');
+SELECT 1011, 'UTAGE FES Vol.4', 'joint', '2026-01-27', (SELECT id FROM venues WHERE name = 'Zepp Shinjuku');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1012, 'アイドル甲子園 in KANDA SQUARE HALL -DAY1-', 'joint', '2026-01-31', (SELECT id FROM venues WHERE name = 'KANDA SQUARE HALL');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
@@ -267,13 +267,13 @@ SELECT 1013, 'ッスッゴイライブ', 'joint', '2026-02-01', (SELECT id FROM 
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1014, 'ふぃくふぇす！circuit 2026', 'joint', '2026-02-03', (SELECT id FROM venues WHERE name = 'Veats SHIBUYA');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
-SELECT 1015, 'KYUN-FES TOKYO vol.1', 'fes', '2026-02-06', (SELECT id FROM venues WHERE name = '渋谷音楽堂');
+SELECT 1015, 'KYUN-FES TOKYO vol.1', 'joint', '2026-02-06', (SELECT id FROM venues WHERE name = '渋谷音楽堂');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1016, 'LEADING WINTER', 'joint', '2026-02-07', (SELECT id FROM venues WHERE name = 'KANDA SQUARE HALL');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1017, '明星現象 -RAISE YOU HIGH-', 'joint', '2026-02-08', (SELECT id FROM venues WHERE name = 'WOMBLIVE');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
-SELECT 1018, 'MARQUEE祭 Vol.170', 'fes', '2026-02-09', (SELECT id FROM venues WHERE name = 'duo MUSIC EXCHANGE');
+SELECT 1018, 'MARQUEE祭 Vol.170', 'joint', '2026-02-09', (SELECT id FROM venues WHERE name = 'duo MUSIC EXCHANGE');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1019, '#バチュコリ EX -Valentine SP-', 'joint', '2026-02-12', (SELECT id FROM venues WHERE name = 'Spotify O-EAST');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
@@ -289,7 +289,7 @@ SELECT 1024, 'ちゅらまちゅり〜ワンマン直前SP！〜', 'one_man', '2
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1025, '私たち、ラナキュラです。', 'one_man', '2026-02-26', (SELECT id FROM venues WHERE name = '日暮里ネコシアター');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
-SELECT 1026, 'HEROINES FES 2026', 'fes', '2026-02-28', (SELECT id FROM venues WHERE name = 'LaLa arena TOKYO-BAY');
+SELECT 1026, 'HEROINES FES 2026', 'joint', '2026-02-28', (SELECT id FROM venues WHERE name = 'LaLa arena TOKYO-BAY');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1027, 'アンスぱーくサーキット', 'joint', '2026-02-28', (SELECT id FROM venues WHERE name = 'duo MUSIC EXCHANGE');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
@@ -297,7 +297,7 @@ SELECT 1028, 'LEADING SPRING', 'joint', '2026-03-01', (SELECT id FROM venues WHE
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1029, '#バチュコリ EX -Doll''s day SP-', 'joint', '2026-03-05', (SELECT id FROM venues WHERE name = 'Zepp Shinjuku');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
-SELECT 1030, 'IDORISE!! FESTIVAL 2026', 'fes', '2026-03-07', (SELECT id FROM venues WHERE name = 'Spotify O-Crest');
+SELECT 1030, 'IDORISE!! FESTIVAL 2026', 'joint', '2026-03-07', (SELECT id FROM venues WHERE name = 'Spotify O-Crest');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1031, 'LUNA PARADE', 'joint', '2026-03-10', (SELECT id FROM venues WHERE name = '白金高輪SELENE b2');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
@@ -307,7 +307,7 @@ SELECT 1033, 'LUNA PARADE -WHITE DAY SP-', 'joint', '2026-03-14', (SELECT id FRO
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1034, 'B.L.T. W LIVE PARTY 2026 SPRING', 'joint', '2026-03-15', (SELECT id FROM venues WHERE name = '新宿LOFT');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
-SELECT 1035, 'YOEI FES', 'fes', '2026-03-16', (SELECT id FROM venues WHERE name = 'WOMBLIVE');
+SELECT 1035, 'YOEI FES', 'joint', '2026-03-16', (SELECT id FROM venues WHERE name = 'WOMBLIVE');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1036, 'アイドル甲子園 in KANDA SQUARE HALL -DAY1-', 'joint', '2026-03-20', (SELECT id FROM venues WHERE name = 'KANDA SQUARE HALL');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
@@ -325,7 +325,7 @@ SELECT 1042, 'エイプリルフール 緊急ライブ！', 'joint', '2026-04-01
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1043, 'HYPE IDOL！', 'joint', '2026-04-04', (SELECT id FROM venues WHERE name = '品川インターシティホール');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
-SELECT 1044, '歌舞伎町ゲームフェスティバル2026', 'fes', '2026-04-05', (SELECT id FROM venues WHERE name = '歌舞伎町タワー タワーステージ');
+SELECT 1044, '歌舞伎町ゲームフェスティバル2026', 'joint', '2026-04-05', (SELECT id FROM venues WHERE name = '歌舞伎町タワー タワーステージ');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1045, 'MUSH IDOL Supported by アイコレ', 'joint', '2026-04-09', (SELECT id FROM venues WHERE name = 'Zepp Shinjuku');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
@@ -351,7 +351,7 @@ SELECT 1055, 'ッスッゴイライブ-GWSP-', 'joint', '2026-05-03', (SELECT id
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1056, '歌舞伎町UP GATE↑↑2026', 'joint', '2026-05-04', (SELECT id FROM venues WHERE name = 'Music Restaurant APEXIA');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
-SELECT 1057, 'WELCOME TO アンスリューム アンスぱーく大！無！銭！祭！', 'fes', '2026-05-05', (SELECT id FROM venues WHERE name = '品川インターシティホール');
+SELECT 1057, 'WELCOME TO アンスリューム アンスぱーく大！無！銭！祭！', 'joint', '2026-05-05', (SELECT id FROM venues WHERE name = '品川インターシティホール');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1058, 'IDOL STORM', 'joint', '2026-05-06', (SELECT id FROM venues WHERE name = 'SUPERNOVA KAWASAKI');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
@@ -363,7 +363,7 @@ SELECT 1061, 'ツアー名古屋', 'one_man', '2026-05-16', (SELECT id FROM venu
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1062, 'Love core vol.18', 'joint', '2026-05-17', (SELECT id FROM venues WHERE name = 'DIVA');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
-SELECT 1063, 'INUWASI presents "狗祭"', 'fes', '2026-05-24', (SELECT id FROM venues WHERE name = 'Veats SHIBUYA');
+SELECT 1063, 'INUWASI presents "狗祭"', 'joint', '2026-05-24', (SELECT id FROM venues WHERE name = 'Veats SHIBUYA');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1064, '私たち、ラナキュラです。', 'one_man', '2026-05-25', (SELECT id FROM venues WHERE name = '渋谷近未来会館');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
@@ -393,11 +393,11 @@ SELECT 1076, 'Blooming Night vol.3 - EARLY SUMMER -', 'joint', '2026-06-18', (SE
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1077, '私たち、ラナキュラです。', 'one_man', '2026-06-24', (SELECT id FROM venues WHERE name = '渋谷近未来会館');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
-SELECT 1078, 'アイドル甲子園 FESTIVAL2026 -DAY1-', 'fes', '2026-06-27', (SELECT id FROM venues WHERE name = 'TFTホール');
+SELECT 1078, 'アイドル甲子園 FESTIVAL2026 -DAY1-', 'joint', '2026-06-27', (SELECT id FROM venues WHERE name = 'TFTホール');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1079, 'HYPE IDOL！', 'joint', '2026-06-28', (SELECT id FROM venues WHERE name = 'Zepp Haneda');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
-SELECT 1080, 'BEEEEM FES Vol.4', 'fes', '2026-06-30', (SELECT id FROM venues WHERE name = 'LIQUIDROOM');
+SELECT 1080, 'BEEEEM FES Vol.4', 'joint', '2026-06-30', (SELECT id FROM venues WHERE name = 'LIQUIDROOM');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1081, 'TOKYO GIRLS GIRLS extra!!', 'joint', '2026-07-03', (SELECT id FROM venues WHERE name = '品川インターシティホール');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
@@ -407,7 +407,7 @@ SELECT 1083, 'EVOLUTION POP！EXTRA', 'joint', '2026-07-05', (SELECT id FROM ven
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1084, 'なな生誕', 'one_man', '2026-07-07', (SELECT id FROM venues WHERE name = 'shibuya eggman');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
-SELECT 1085, 'SPARK 2026 渋谷納涼祭', 'fes', '2026-07-11', (SELECT id FROM venues WHERE name = 'ベルサール渋谷');
+SELECT 1085, 'SPARK 2026 渋谷納涼祭', 'joint', '2026-07-11', (SELECT id FROM venues WHERE name = 'ベルサール渋谷');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1086, 'アイドル甲子園 in KANDA SQUARE HALL -DAY2-', 'joint', '2026-07-12', (SELECT id FROM venues WHERE name = 'KANDA SQUARE HALL');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
@@ -419,7 +419,7 @@ SELECT 1089, 'TOKYO GIRLS GIRLS extra!!', 'joint', '2026-07-19', (SELECT id FROM
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1090, 'あみの生誕', 'one_man', '2026-07-20', (SELECT id FROM venues WHERE name = 'WOMBLIVE');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
-SELECT 1091, 'UTAGE FES Vol.5', 'fes', '2026-07-22', (SELECT id FROM venues WHERE name = '歌舞伎町タワー タワーステージ');
+SELECT 1091, 'UTAGE FES Vol.5', 'joint', '2026-07-22', (SELECT id FROM venues WHERE name = '歌舞伎町タワー タワーステージ');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1092, 'ツアー大阪', 'one_man', '2026-07-25', (SELECT id FROM venues WHERE name = 'LIVE SQUARE 2nd LINE');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
@@ -429,7 +429,7 @@ SELECT 1094, '私たち、ラナキュラです。', 'one_man', '2026-07-28', (S
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1095, '#バチュコリ 4周年記念SP', 'joint', '2026-07-29', (SELECT id FROM venues WHERE name = '歌舞伎町タワー タワーステージ');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
-SELECT 1096, 'TOKYO IDOL FESTIVAL 2026', 'fes', '2026-08-01', (SELECT id FROM venues WHERE name = 'お台場青海地区P区画');
+SELECT 1096, 'TOKYO IDOL FESTIVAL 2026', 'joint', '2026-08-01', (SELECT id FROM venues WHERE name = 'お台場青海地区P区画');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1097, 'IDOL SUMMER JUNGLE 2026', 'joint', '2026-08-08', (SELECT id FROM venues WHERE name = 'お台場青海地区R区画');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
@@ -443,17 +443,17 @@ SELECT 1101, 'アイドル甲子園 in KANDA SQUARE HALL -DAY2-', 'joint', '2026
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1102, '私たち、ラナキュラです。', 'one_man', '2026-08-20', (SELECT id FROM venues WHERE name = '渋谷近未来会館');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
-SELECT 1103, 'でびぱっぱ夏祭2026〜東の陣〜', 'fes', '2026-08-22', (SELECT id FROM venues WHERE name = '三崎公園野外音楽堂');
+SELECT 1103, 'でびぱっぱ夏祭2026〜東の陣〜', 'joint', '2026-08-22', (SELECT id FROM venues WHERE name = '三崎公園野外音楽堂');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1104, 'Appare! Presents エンドレスサマー2026', 'joint', '2026-08-25', (SELECT id FROM venues WHERE name = 'duo MUSIC EXCHANGE');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
-SELECT 1105, 'A Viila idol festival HOKKAIDO 2026', 'fes', '2026-08-29', (SELECT id FROM venues WHERE name = '安平町ときわ公園');
+SELECT 1105, 'A Viila idol festival HOKKAIDO 2026', 'joint', '2026-08-29', (SELECT id FROM venues WHERE name = '安平町ときわ公園');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1106, 'URA A Villa DAY.2', 'joint', '2026-08-30', (SELECT id FROM venues WHERE name = 'SYNC north');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1107, 'さな生誕', 'one_man', '2026-09-05', (SELECT id FROM venues WHERE name = 'Spotify O-Crest');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
-SELECT 1108, 'AGE FES', 'fes', '2026-09-09', (SELECT id FROM venues WHERE name = 'WOMBLIVE');
+SELECT 1108, 'AGE FES', 'joint', '2026-09-09', (SELECT id FROM venues WHERE name = 'WOMBLIVE');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1109, 'ツアー埼玉', 'one_man', '2026-09-13', (SELECT id FROM venues WHERE name = 'HEAVEN''S ROCK さいたま新都心 VJ-3');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
@@ -461,7 +461,7 @@ SELECT 1110, 'IDOL STORM', 'joint', '2026-09-14', (SELECT id FROM venues WHERE n
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1111, 'Mr.&Ms.BOX!!!', 'joint', '2026-09-18', (SELECT id FROM venues WHERE name = 'Spotify O-WEST');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
-SELECT 1112, 'キャラフル アイドルフェス', 'fes', '2026-09-19', (SELECT id FROM venues WHERE name = '横浜1000CLUB');
+SELECT 1112, 'キャラフル アイドルフェス', 'joint', '2026-09-19', (SELECT id FROM venues WHERE name = '横浜1000CLUB');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1113, 'SPARK 2026', 'joint', '2026-09-21', (SELECT id FROM venues WHERE name = '山中湖交流プラザきらら');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
@@ -475,9 +475,9 @@ SELECT 1117, 'アイドル甲子園 in Shibuya LOVEZ', 'joint', '2026-10-08', (S
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1118, '十竜門', 'joint', '2026-10-10', (SELECT id FROM venues WHERE name = '下北沢シャングリラ');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
-SELECT 1119, 'ぐんまちゃんアイドルフェスティバル -前夜祭-', 'fes', '2026-10-11', (SELECT id FROM venues WHERE name = '群馬会館');
+SELECT 1119, 'ぐんまちゃんアイドルフェスティバル -前夜祭-', 'joint', '2026-10-11', (SELECT id FROM venues WHERE name = '群馬会館');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
-SELECT 1120, 'ぐんまちゃんアイドルフェスティバル', 'fes', '2026-10-12', (SELECT id FROM venues WHERE name = '群馬会館');
+SELECT 1120, 'ぐんまちゃんアイドルフェスティバル', 'joint', '2026-10-12', (SELECT id FROM venues WHERE name = '群馬会館');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1121, 'GIGA GIGA SONIC', 'joint', '2026-10-17', (SELECT id FROM venues WHERE name = '幕張メッセ 7-8ホール');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
@@ -489,7 +489,7 @@ SELECT 1124, 'ゼロキュラ - 名古屋', 'joint', '2026-10-24', (SELECT id FR
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1125, 'ハルライズ NAGOYA', 'joint', '2026-10-25', (SELECT id FROM venues WHERE name = 'DIAMOND HALL');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
-SELECT 1126, 'Appare! HALLOWEEN FES. 2026', 'fes', '2026-10-27', (SELECT id FROM venues WHERE name = 'Shibuya LOVEZ');
+SELECT 1126, 'Appare! HALLOWEEN FES. 2026', 'joint', '2026-10-27', (SELECT id FROM venues WHERE name = 'Shibuya LOVEZ');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1127, 'IDOL HALLOWEEN JAPAN 2026', 'joint', '2026-10-30', (SELECT id FROM venues WHERE name = '埼玉スタジアム2002野外特設会場');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
@@ -517,13 +517,13 @@ SELECT 1138, 'ROAD TO EAST LIVE ラナキュラへようこそ！', 'one_man', '
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1139, 'SOUND GARDEN', 'joint', '2026-11-28', (SELECT id FROM venues WHERE name = 'RAD NINE');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
-SELECT 1140, 'SPARK 2026 -秋葉原冬祭-', 'fes', '2026-12-06', (SELECT id FROM venues WHERE name = 'ベルサール秋葉原');
+SELECT 1140, 'SPARK 2026 -秋葉原冬祭-', 'joint', '2026-12-06', (SELECT id FROM venues WHERE name = 'ベルサール秋葉原');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1141, 'MUD PARTY 2026 Vol.3', 'joint', '2026-12-08', (SELECT id FROM venues WHERE name = 'Spotify O-WEST');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1142, 'Blooming Night Final', 'joint', '2026-12-10', (SELECT id FROM venues WHERE name = '白金高輪SELENE b2');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
-SELECT 1143, 'UTAGE FES Vol.5.5 supported ギガ盛りMAX', 'fes', '2026-12-12', (SELECT id FROM venues WHERE name = '代々木公園特設ステージ');
+SELECT 1143, 'UTAGE FES Vol.5.5 supported ギガ盛りMAX', 'joint', '2026-12-12', (SELECT id FROM venues WHERE name = '代々木公園特設ステージ');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1144, 'ももこ生誕', 'one_man', '2026-12-13', (SELECT id FROM venues WHERE name = '渋谷音楽堂');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
@@ -531,23 +531,23 @@ SELECT 1145, 'Road to EAST 手売りチケット販売公演', 'one_man', '2026-
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1146, 'アイドル甲子園 in KANDA SQUARE HALL -DAY1-', 'joint', '2026-12-19', (SELECT id FROM venues WHERE name = 'KANDA SQUARE HALL');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
-SELECT 1147, 'YORU-FES vol.12', 'fes', '2026-12-20', (SELECT id FROM venues WHERE name = 'KT Zepp Yokohama');
+SELECT 1147, 'YORU-FES vol.12', 'joint', '2026-12-20', (SELECT id FROM venues WHERE name = 'KT Zepp Yokohama');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1148, 'APPARE! CHRISTMAS 2026 DAY1', 'joint', '2026-12-24', (SELECT id FROM venues WHERE name = '品川ステラボール');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1149, 'APPARE! CHRISTMAS 2026 DAY2', 'joint', '2026-12-25', (SELECT id FROM venues WHERE name = '品川ステラボール');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
-SELECT 1150, 'HYPE IDOL！ 2026年感謝祭', 'fes', '2026-12-26', (SELECT id FROM venues WHERE name = '品川ステラボール');
+SELECT 1150, 'HYPE IDOL！ 2026年感謝祭', 'joint', '2026-12-26', (SELECT id FROM venues WHERE name = '品川ステラボール');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
-SELECT 1151, 'LEADING PREMIUM 年末感謝祭''26', 'fes', '2026-12-27', (SELECT id FROM venues WHERE name = 'duo MUSIC EXCHANGE');
+SELECT 1151, 'LEADING PREMIUM 年末感謝祭''26', 'joint', '2026-12-27', (SELECT id FROM venues WHERE name = 'duo MUSIC EXCHANGE');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1152, 'SPARK 2026 年末SPECIAL', 'joint', '2026-12-28', (SELECT id FROM venues WHERE name = 'ラクーアガーデンステージ');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
-SELECT 1153, 'IDORISE!! FESTIVAL 2026', 'fes', '2026-03-08', (SELECT id FROM venues WHERE name = 'WOMBLIVE');
+SELECT 1153, 'IDORISE!! FESTIVAL 2026', 'joint', '2026-03-08', (SELECT id FROM venues WHERE name = 'WOMBLIVE');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1154, 'MAWALOOP 2026', 'joint', '2026-05-10', (SELECT id FROM venues WHERE name = 'FAN J twice');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
-SELECT 1155, 'TOKYO IDOL FESTIVAL 2026', 'fes', '2026-08-02', (SELECT id FROM venues WHERE name = 'お台場青海地区P区画');
+SELECT 1155, 'TOKYO IDOL FESTIVAL 2026', 'joint', '2026-08-02', (SELECT id FROM venues WHERE name = 'お台場青海地区P区画');
 INSERT INTO events (id, title, event_type, event_date, venue_id)
 SELECT 1156, 'IDOL SUMMER JUNGLE 2026', 'joint', '2026-08-09', (SELECT id FROM venues WHERE name = 'お台場青海地区R区画');
 INSERT INTO events (id, title, event_type, event_date, venue_id)

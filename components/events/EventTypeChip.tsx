@@ -2,8 +2,6 @@ import { EVENT_TYPE_LABELS, type EventType } from "@/lib/types";
 
 const CHIP_STYLES: Record<EventType, string> = {
   one_man: "bg-mc-red text-white",
-  fes: "bg-mc-orange text-white",
-  tour: "bg-mc-purple text-white",
   joint: "bg-mc-sky text-ink",
   other: "bg-white text-ink-soft",
 };

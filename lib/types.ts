@@ -1,10 +1,10 @@
-export const EVENT_TYPES = ["one_man", "fes", "tour", "joint", "other"] as const;
+/** Event kinds shown on the site. The DB column also still accepts the former values fes / tour, which
+ *  db/import/2026-type-consolidation.sql maps onto these (festivals → 対バン, tour dates → 単独). */
+export const EVENT_TYPES = ["one_man", "joint", "other"] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 
 export const EVENT_TYPE_LABELS: Record<EventType, string> = {
-  one_man: "ワンマン",
-  fes: "フェス",
-  tour: "ツアー",
+  one_man: "単独",
   joint: "対バン",
   other: "その他",
 };

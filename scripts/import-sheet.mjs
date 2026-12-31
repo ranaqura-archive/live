@@ -341,12 +341,9 @@ const VENUE_LOCATIONS = {
   "Aichi Sky Expo": ["愛知県", "常滑市"],
 };
 
-const eventTypeOf = (rec) => {
-  if (rec.time === "単独" || /単独|ワンマン|one-man|Anniversary/i.test(rec.name)) return "one_man";
-  if (/ツアー|tour/i.test(rec.name)) return "tour";
-  if (/FES|FESTIVAL|フェス|祭/i.test(rec.name)) return "fes";
-  return "joint";
-};
+/** 単独 (one-man lives, tour dates) or 対バン — the site only tells these two apart (plus その他, never inferred). */
+const eventTypeOf = (rec) =>
+  rec.time === "単独" || /単独|ワンマン|ツアー|tour|one-man|Anniversary/i.test(rec.name) ? "one_man" : "joint";
 
 const q = (v) => (v === null || v === undefined ? "NULL" : `'${String(v).replaceAll("'", "''")}'`);
 
