@@ -35,7 +35,10 @@ if (operation in TRACKED) {
   console.error(`Unknown operation: ${operation}`);
   process.exit(1);
 }
-args.push(remote ? "--remote" : "--local");
+// The cf CLI talks to the real database by default; only the local simulation needs a flag.
+// Other flags are passed through (e.g. `-- --dry-run`).
+if (!remote) args.push("--local");
+args.push(...flags.filter((f) => f !== "--remote"));
 
 const result = spawnSync("npx", args, { stdio: "inherit", shell: true, cwd: root });
 process.exit(result.status ?? 1);

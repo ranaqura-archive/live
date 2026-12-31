@@ -6,10 +6,22 @@ import { SiteFooter } from "@/components/ui/SiteFooter";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE.url),
   title: { default: SITE.name, template: `%s | ${SITE.name}` },
   description: SITE.description,
   icons: { icon: "/favicon.svg" },
-  openGraph: { title: SITE.name, description: SITE.description, type: "website", locale: "ja_JP" },
+  // SNS link cards (X / LINE / Slack …): title and description fall back to each page's own.
+  // The image must be an absolute URL, hence metadataBase above.
+  openGraph: {
+    type: "website",
+    locale: "ja_JP",
+    siteName: SITE.name,
+    images: [{ url: "/ogp.png", width: 1200, height: 630, alt: `${SITE.name} ${SITE.tagline}` }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: [{ url: "/ogp.png", width: 1200, height: 630, alt: `${SITE.name} ${SITE.tagline}` }],
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

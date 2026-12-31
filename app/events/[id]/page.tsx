@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getEvent, getSetlists, listAppearancesForEvent } from "@/lib/db";
+import { appearanceSummaries, getEvent, getSetlists, listAppearancesForEvent } from "@/lib/db";
 import { formatDotDate, isUpcoming, prefectureShort, stageTimeOf, weekdayEn } from "@/lib/format";
+import { SITE } from "@/lib/site";
 import { GamePanel } from "@/components/ui/GamePanel";
 import { EventTypeChip } from "@/components/events/EventTypeChip";
 import { StageTimeBadge } from "@/components/events/StageTimeBadge";
@@ -15,7 +16,14 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { id } = await params;
   const event = /^\d+$/.test(id) ? await getEvent(Number(id)) : null;
-  return { title: event ? `${event.title}（${formatDotDate(event.event_date)}）` : "イベント" };
+  if (!event) return { title: "イベント" };
+  // The description becomes the text of the SNS link card.
+  const summary = (await appearanceSummaries([event.id])).get(event.id);
+  const setlist = summary?.songs ? `セットリスト全${summary.songs}曲` : "セットリストは申請受付中";
+  return {
+    title: `${event.title}（${formatDotDate(event.event_date)}）`,
+    description: `${formatDotDate(event.event_date)} ${weekdayEn(event.event_date)} @ ${event.venue_name} ／ ${setlist}。${SITE.description}`,
+  };
 }
 
 export default async function EventDetailPage({ params }: PageProps) {

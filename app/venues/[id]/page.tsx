@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { appearanceSummaries, getVenue, listAppearancesForEvents, listEventsByVenue } from "@/lib/db";
+import { SITE } from "@/lib/site";
 import { GamePanel } from "@/components/ui/GamePanel";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { EventCard } from "@/components/events/EventCard";
@@ -13,7 +14,12 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { id } = await params;
   const venue = /^\d+$/.test(id) ? await getVenue(Number(id)) : null;
-  return { title: venue ? `${venue.name}（会場）` : "会場" };
+  if (!venue) return { title: "会場" };
+  const location = [venue.prefecture, venue.city].filter(Boolean).join(" ");
+  return {
+    title: `${venue.name}（会場）`,
+    description: `${venue.name}${location ? `（${location}）` : ""} の開催履歴。${SITE.description}`,
+  };
 }
 
 export default async function VenueDetailPage({ params }: PageProps) {

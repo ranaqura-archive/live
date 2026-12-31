@@ -102,23 +102,54 @@ npm run db:import
 
 ## デプロイ（Cloudflare Workers）
 
+Cloudflare アカウント（無料プランで可）を用意し、プロジェクトのディレクトリで実行します。
+
 ```bash
+# 1) Cloudflare にログイン（ブラウザが開きます）
 npx cf auth login
-npx cf d1 create --name ranaqura-live-archive-db   # 表示された id を cloudflare.config.ts の DB に設定
+
+# 2) 本番用 D1 データベースを作成 → 表示された id を cloudflare.config.ts の DB に設定
+npx cf d1 create --name ranaqura-live-archive-db
+
+# 3) 初回デプロイ。Worker がまだ存在しないため、シークレットはファイルで渡します（下記）
+npx cf deploy --secrets-file ../ranaqura-secrets.txt
+#    → 表示される https://ranaqura-live-archive.<アカウント>.workers.dev を控える
 npm run cf:types                                   # 型再生成（任意）
-npm run db:migrate:remote                          # 本番 DB にテーブル作成
-npm run db:seed:remote                             # 任意
-npm run db:import:remote                           # スプレッドシート取込分
 
-# シークレット（対話式で値を入力）
-npx cf workers secrets update GITHUB_CLIENT_ID
-npx cf workers secrets update GITHUB_CLIENT_SECRET
-npx cf workers secrets update ADMIN_GITHUB_LOGINS
-npx cf workers secrets update SESSION_SECRET
-npx cf workers secrets update RATE_LIMIT_SALT
+# 4) 本番 DB にテーブル作成とデータを投入
+npm run db:migrate:remote                          # テーブル作成
+npm run db:seed:remote                             # 任意: 曲名・会場・2027/1/12 ワンマン
+npm run db:import:remote                           # 2026年までのセットリスト（会場つき）
 
+# 5) 動作を確認したらシークレットファイルを削除する
+
+# 6) 2 回目以降のデプロイ（シークレットは Worker 側に保存済みなのでファイルは不要）
 npm run deploy
 ```
+
+### シークレットファイル（初回デプロイのみ）
+
+`NAME=value` を 1 行に 1 つ書いたテキストファイルです。**リポジトリの外**に置き、デプロイ後に削除してください。
+
+| 変数 | 値 |
+|---|---|
+| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | GitHub OAuth App の認証情報（下記） |
+| `ADMIN_GITHUB_LOGINS` | 管理者にする GitHub のログイン名（カンマ区切り） |
+| `SESSION_SECRET` / `RATE_LIMIT_SALT` | それぞれ別のランダム文字列（生成例は上記） |
+
+後から変更するときは Worker が存在するので、`npx cf workers secrets update <NAME>`（対話式）で 1 つずつ更新できます。
+
+### 本番用 GitHub OAuth App
+
+デプロイの前に作り、デプロイ後に本番 URL を登録します（コールバックURLは後から追記できます）。
+
+1. https://github.com/settings/developers → **New OAuth App**
+2. Application name は任意。Homepage URL は何でも構いません（後で本番 URL に直します）。Authorization callback URL にはまず `http://localhost:3001/api/auth/callback` を入れて登録します（ローカル開発用）
+3. Client ID と、**Generate a new client secret** で作った Secret（一度しか表示されません）をシークレットファイルに記入してデプロイ
+4. デプロイで表示された本番 URL を Homepage URL に設定し、Authorization callback URL に `https://<本番ドメイン>/api/auth/callback` を 1 行追加します（複数行可。localhost の行は残して構いません）
+5. `https://<本番ドメイン>/login` から GitHub でログインして `/admin` が開けば完了です
+
+`cloudflare.config.ts` の D1 id はシークレットではないので、設定後にコミットして構いません。
 
 `cloudflare.config.ts` のプレースホルダー D1 id（`8f1c2a3e-…`）のままではリモート操作は実行できません（誤操作防止）。
 
@@ -144,11 +175,13 @@ lib/                db.ts (D1 クエリ) / session.ts (Cookie 署名) / validati
 migrations/         D1 スキーマ
 db/seed.sql         任意の初期データ / db/import/ に取込 SQL
 scripts/            d1.mjs (cf CLI ラッパー) / import-sheet.mjs (スプレッドシート取込) / xlsx.mjs (依存なしの xlsx 読み取り)
+public/             ogp.png (SNS 共有用カード画像) / favicon.svg
 ```
 
 ## カスタマイズ
 
-- サイト名・公式リンク・リポジトリURL: `lib/site.ts`
+- サイト名・公式リンク・リポジトリURL・本番 URL（`url`）: `lib/site.ts`
+- SNS で共有したときのカード: 画像は `public/ogp.png`（1200×630）を差し替えるだけ。タイトルと説明文は各ページの metadata から自動で作られます（絶対 URL は `lib/site.ts` の `url` を基準にします）
 - 色（メンバーカラー・パステル）: `app/globals.css` の `@theme`
 - 匿名申請のレート制限（既定: 1時間あたり5件/IP）: `lib/rate-limit.ts`
 

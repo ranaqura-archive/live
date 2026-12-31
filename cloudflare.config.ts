@@ -12,10 +12,10 @@ export default defineConfig({
     },
     env: {
       ASSETS: bindings.assets(),
-      // D1 database. The placeholder id is enough for local dev; replace it with the
-      // real id printed by `npx cf d1 create --name ranaqura-live-archive-db` before deploying.
-      DB: bindings.d1({ name: "ranaqura-live-archive-db", id: "8f1c2a3e-4b5d-4e6f-9a0b-1c2d3e4f5a6b" }),
-      // Secrets: values come from .dev.vars locally and `npx cf workers secrets put <NAME>` in production.
+      // D1 database (created with `npx cf d1 create --name ranaqura-live-archive-db`).
+      // The same database serves production; local dev uses a copy under .cloudflare/state.
+      DB: bindings.d1({ name: "ranaqura-live-archive-db", id: "d5221440-8077-4681-acfd-03ea718c2237" }),
+      // Secrets: values come from .dev.vars locally and `npx cf workers secrets update <NAME>` in production.
       SESSION_SECRET: bindings.secret(),
       RATE_LIMIT_SALT: bindings.secret(),
       GITHUB_CLIENT_ID: bindings.secret(),

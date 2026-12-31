@@ -5,6 +5,8 @@ export const SITE = {
     "ラナキュラのライブ情報（イベント・会場・持ち時間・セットリスト）をみんなで記録するファンデータベース。",
   tagline: "冒険の旅は今君と始まる",
   greeting: "Hello, World!",
+  // Production origin. Used for absolute URLs of the SNS link card image (Open Graph).
+  url: "https://ranaqura-live-archive.yshuiwulai.workers.dev",
   official: {
     site: "https://www.ranaqura.com",
     x: "https://x.com/ranaqura_info",
