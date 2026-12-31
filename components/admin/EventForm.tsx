@@ -176,7 +176,7 @@ export function EventForm({ event, appearances, venues, songs }: EventFormProps)
           出演（ステージ）<span className="pixel ml-2 text-xs font-normal text-ink-muted">STAGES</span>
         </legend>
         <p className="mb-3 text-xs font-semibold text-ink-muted">
-          1つのイベントで複数回ステージに立った場合は、ステージごとに追加してください。持ち時間・SE・セットリストは各ステージに紐づきます。日によって会場が変わる場合も、ステージごとに会場を設定できます。
+          同じ日に複数回ステージに立った場合は、ステージごとに追加してください。持ち時間・SE・セットリストは各ステージに紐づきます。日付が違う場合は別のイベントとして登録してください。ステージごとに会場を変えることもできます。
         </p>
         {appErrors.length > 0 && (
           <p role="alert" className="rounded-2xl border-2 border-candy-deep bg-candy px-4 py-2 text-sm font-bold">
