@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { getStats, listEventProposals, listProposals, listAllEvents } from "@/lib/db";
-import { countSongs, parseItemsJson, parseStagesJson } from "@/lib/types";
+import { getStats, listEventProposals, listProposals, listAllEvents, listRequests } from "@/lib/db";
+import { countSongs, parseItemsJson, parseStagesJson, REQUEST_CATEGORY_LABELS } from "@/lib/types";
 import { formatDotDate, formatDateTimeJST, isUpcoming, weekdayEn } from "@/lib/format";
 import { GamePanel, type PanelTone } from "@/components/ui/GamePanel";
 import { GameButton } from "@/components/ui/GameButton";
@@ -10,10 +10,11 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 export const metadata = { title: "ダッシュボード" };
 
 export default async function AdminDashboardPage() {
-  const [stats, pending, pendingEvents, events] = await Promise.all([
+  const [stats, pending, pendingEvents, openRequests, events] = await Promise.all([
     getStats(),
     listProposals("pending"),
     listEventProposals("pending"),
+    listRequests("open"),
     listAllEvents(8),
   ]);
   const next = events.filter((e) => isUpcoming(e.event_date)).slice(0, 3);
@@ -83,12 +84,34 @@ export default async function AdminDashboardPage() {
               </GamePanel>
             </>
           )}
+          {openRequests.length > 0 && (
+            <>
+              <p className="pixel mt-4 text-xs text-ink-soft">ご要望・誤りの報告 {openRequests.length}件</p>
+              <GamePanel tone="lav" className="mt-2 divide-y-2 divide-lav/60">
+                {openRequests.slice(0, 5).map((r) => (
+                  <Link key={r.id} href="/admin/requests" className="block px-4 py-3 transition hover:bg-lav/40">
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="pixel text-ink-soft">#{r.id}</span>
+                      <span className="pixel rounded-full border-2 border-white bg-white px-2 py-0.5 text-[10px] text-ink">
+                        {REQUEST_CATEGORY_LABELS[r.category] ?? r.category}
+                      </span>
+                      <span className="text-ink-muted">･ {r.submitter_name ?? "匿名"} ･ {formatDateTimeJST(r.created_at)}</span>
+                    </div>
+                    <p className="mt-0.5 line-clamp-2 text-sm font-extrabold">{r.body}</p>
+                  </Link>
+                ))}
+              </GamePanel>
+            </>
+          )}
           <div className="mt-3 flex flex-wrap gap-2">
             <GameButton href="/admin/proposals" tone="secondary" size="sm">
               セットリスト申請一覧へ
             </GameButton>
             <GameButton href="/admin/event-proposals" tone="secondary" size="sm">
               イベント申請一覧へ
+            </GameButton>
+            <GameButton href="/admin/requests" tone="secondary" size="sm">
+              ご要望一覧へ
             </GameButton>
           </div>
         </section>

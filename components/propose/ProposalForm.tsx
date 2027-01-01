@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { submitProposal, type ProposalState } from "@/app/propose/actions";
 import { SetlistRows } from "@/components/ui/SetlistRows";
+import { keepFormValues } from "@/components/ui/formReset";
 import type { EventWithVenue } from "@/lib/types";
 
 /** One selectable stage in the picker. */
@@ -34,7 +35,7 @@ export function ProposalForm({ entries, songs, defaultAppearanceId, defaultEvent
     entries.find((e) => e.eventId === defaultEventId) ??
     entries[0];
   const [selectedId, setSelectedId] = useState<string>(initial ? String(initial.appearanceId) : "");
-  // Controlled so values survive React's automatic form reset after a failed action.
+  // Controlled so the values stay in React state and reappear after a failed action (see keepFormValues).
   const [submitterName, setSubmitterName] = useState("");
   const [sourceUrl, setSourceUrl] = useState("");
   const [comment, setComment] = useState("");
@@ -53,7 +54,7 @@ export function ProposalForm({ entries, songs, defaultAppearanceId, defaultEvent
   for (const e of options) groupByEvent.set(e.eventId, [...(groupByEvent.get(e.eventId) ?? []), e]);
 
   return (
-    <form action={formAction} className="space-y-6" noValidate>
+    <form action={formAction} onReset={keepFormValues} className="space-y-6" noValidate>
       <div>
         <label className="field-label" htmlFor="event-filter">
           ライブ / ステージ <span className="pixel text-[10px] text-ink-muted">QUEST</span>

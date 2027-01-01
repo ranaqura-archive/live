@@ -197,6 +197,34 @@ export interface Song {
   note: string | null;
 }
 
+/** Visitor requests and error reports (the `requests` table). */
+export const REQUEST_CATEGORIES = ["request", "report", "other"] as const;
+export type RequestCategory = (typeof REQUEST_CATEGORIES)[number];
+export const REQUEST_CATEGORY_LABELS: Record<RequestCategory, string> = {
+  request: "ご要望",
+  report: "誤りの報告",
+  other: "その他",
+};
+export const REQUEST_STATUSES = ["open", "done"] as const;
+export type RequestStatus = (typeof REQUEST_STATUSES)[number];
+export const REQUEST_STATUS_LABELS: Record<RequestStatus, string> = {
+  open: "未対応",
+  done: "対応済み",
+};
+
+export interface SiteRequest {
+  id: number;
+  category: RequestCategory;
+  body: string;
+  page_url: string | null;
+  submitter_name: string | null;
+  status: RequestStatus;
+  admin_note: string | null;
+  ip_hash: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface VenueInput {
   name: string;
   kana?: string;

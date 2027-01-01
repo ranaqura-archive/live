@@ -11,6 +11,9 @@ next-env.d.ts
 .dev.vars.*
 !.dev.vars.example
 
+# diagnostic logs may dump environment variables (credentials)
+*.log
+
 # editor / OS
 .DS_Store
 Thumbs.db

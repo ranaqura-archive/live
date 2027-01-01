@@ -7,6 +7,7 @@ const TABS = [
   { href: "/admin", label: "ダッシュボード", en: "HOME" },
   { href: "/admin/proposals", label: "セットリスト申請", en: "TRACKS" },
   { href: "/admin/event-proposals", label: "イベント申請", en: "INFO" },
+  { href: "/admin/requests", label: "ご要望", en: "VOICE" },
   { href: "/admin/events", label: "イベント", en: "QUEST" },
   { href: "/admin/venues", label: "会場", en: "MAP" },
 ];

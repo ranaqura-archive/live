@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { saveEventAction, type EventFormState } from "@/app/admin/events/actions";
 import { EVENT_TYPES, EVENT_TYPE_LABELS, type Venue } from "@/lib/types";
 import { SetlistRows, type RowValue } from "@/components/ui/SetlistRows";
+import { keepFormValues } from "@/components/ui/formReset";
 import { FieldError, LABEL, SubmitButton } from "@/components/admin/Form";
 
 export interface AppearanceFormValue {
@@ -104,7 +105,7 @@ export function EventForm({ event, appearances, venues, songs }: EventFormProps)
   }, [state]);
 
   return (
-    <form ref={formRef} action={formAction} className="space-y-6" noValidate>
+    <form ref={formRef} action={formAction} onReset={keepFormValues} className="space-y-6" noValidate>
       {event && <input type="hidden" name="id" value={event.id} />}
 
       <fieldset className="grid gap-4 sm:grid-cols-2">

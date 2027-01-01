@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { submitEventProposal, type EventProposalState } from "@/app/propose/event/actions";
+import { keepFormValues } from "@/components/ui/formReset";
 import { EVENT_TYPES, EVENT_TYPE_LABELS, type EventType } from "@/lib/types";
 
 interface StageRow {
@@ -29,7 +30,7 @@ interface EventProposalFormProps {
  *  `stages[i][…]` so a plain <form action> can collect them with stagesFromForm(). */
 export function EventProposalForm({ venues }: EventProposalFormProps) {
   const [state, formAction, pending] = useActionState<EventProposalState, FormData>(submitEventProposal, {});
-  // Controlled so values survive React's automatic form reset after a failed action.
+  // Controlled so the values stay in React state and reappear after a failed action (see keepFormValues).
   const [title, setTitle] = useState("");
   const [eventType, setEventType] = useState<EventType>("joint");
   const [venueName, setVenueName] = useState("");
@@ -63,7 +64,7 @@ export function EventProposalForm({ venues }: EventProposalFormProps) {
     });
 
   return (
-    <form action={formAction} className="space-y-6" noValidate>
+    <form action={formAction} onReset={keepFormValues} className="space-y-6" noValidate>
       <div>
         <label className="field-label" htmlFor="title">
           イベント名 <span className="text-candy-deep">*</span>

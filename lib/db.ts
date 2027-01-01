@@ -11,8 +11,11 @@ import type {
   Proposal,
   ProposalStatus,
   ProposalWithEvent,
+  RequestCategory,
+  RequestStatus,
   SetlistItem,
   SetlistItemInput,
+  SiteRequest,
   Song,
   Venue,
   VenueInput,
@@ -154,6 +157,8 @@ export interface SiteStats {
   pending: number;
   /** Event information proposals waiting for review. */
   pendingEvents: number;
+  /** Visitor requests / error reports not marked as done yet. */
+  openRequests: number;
 }
 
 export async function getStats(): Promise<SiteStats> {
@@ -164,10 +169,11 @@ export async function getStats(): Promise<SiteStats> {
               (SELECT COUNT(*) FROM appearances a
                 WHERE EXISTS (SELECT 1 FROM setlist_items s WHERE s.appearance_id = a.id)) AS setlists,
               (SELECT COUNT(*) FROM setlist_proposals WHERE status = 'pending') AS pending,
-              (SELECT COUNT(*) FROM event_proposals WHERE status = 'pending') AS pendingEvents`,
+              (SELECT COUNT(*) FROM event_proposals WHERE status = 'pending') AS pendingEvents,
+              (SELECT COUNT(*) FROM requests WHERE status = 'open') AS openRequests`,
     )
     .first<SiteStats>();
-  return row ?? { events: 0, venues: 0, setlists: 0, pending: 0, pendingEvents: 0 };
+  return row ?? { events: 0, venues: 0, setlists: 0, pending: 0, pendingEvents: 0, openRequests: 0 };
 }
 
 /* ---------------- public reads: appearances + setlists ---------------- */
@@ -442,14 +448,15 @@ export async function createProposal(input: CreateProposalInput): Promise<number
   return result.meta.last_row_id;
 }
 
-/** Proposals of the last hour (setlist and event proposals share the limit). */
+/** Submissions of the last hour (setlist proposals, event proposals and requests share the limit). */
 export async function proposalCountSince(ipHash: string, isoSince: string): Promise<number> {
   const row = await db()
     .prepare(
       `SELECT (SELECT COUNT(*) FROM setlist_proposals WHERE ip_hash = ? AND created_at > ?)
-            + (SELECT COUNT(*) FROM event_proposals WHERE ip_hash = ? AND created_at > ?) AS n`,
+            + (SELECT COUNT(*) FROM event_proposals WHERE ip_hash = ? AND created_at > ?)
+            + (SELECT COUNT(*) FROM requests WHERE ip_hash = ? AND created_at > ?) AS n`,
     )
-    .bind(ipHash, isoSince, ipHash, isoSince)
+    .bind(ipHash, isoSince, ipHash, isoSince, ipHash, isoSince)
     .first<{ n: number }>();
   return row?.n ?? 0;
 }
@@ -673,6 +680,50 @@ export async function approveEventProposal(id: number, reviewedBy: string): Prom
   ]);
   const row = await db().prepare("SELECT created_event_id FROM event_proposals WHERE id = ?").bind(id).first<{ created_event_id: number | null }>();
   return row?.created_event_id ?? null;
+}
+
+/* ---------------- requests (ご要望・誤りの報告) ---------------- */
+
+export interface CreateRequestInput {
+  category: RequestCategory;
+  body: string;
+  pageUrl: string | null;
+  submitterName: string | null;
+  ipHash: string | null;
+}
+
+export async function createRequest(input: CreateRequestInput): Promise<number> {
+  const result = await db()
+    .prepare("INSERT INTO requests (category, body, page_url, submitter_name, ip_hash) VALUES (?, ?, ?, ?, ?)")
+    .bind(input.category, input.body, input.pageUrl, input.submitterName, input.ipHash)
+    .run();
+  return result.meta.last_row_id;
+}
+
+export type RequestCounts = Record<RequestStatus | "all", number>;
+
+export async function requestStatusCounts(): Promise<RequestCounts> {
+  const { results } = await db()
+    .prepare("SELECT status, COUNT(*) AS n FROM requests GROUP BY status")
+    .all<{ status: RequestStatus; n: number }>();
+  const counts: RequestCounts = { all: 0, open: 0, done: 0 };
+  for (const r of results) {
+    counts[r.status] = r.n;
+    counts.all += r.n;
+  }
+  return counts;
+}
+
+/** Newest first; `undefined` lists everything. */
+export async function listRequests(status: RequestStatus | undefined): Promise<SiteRequest[]> {
+  const where = status ? "WHERE status = ?" : "";
+  const stmt = db().prepare(`SELECT * FROM requests ${where} ORDER BY created_at DESC, id DESC LIMIT 300`);
+  const { results } = await (status ? stmt.bind(status) : stmt).all<SiteRequest>();
+  return results;
+}
+
+export async function setRequestStatus(id: number, status: RequestStatus): Promise<void> {
+  await db().prepare("UPDATE requests SET status = ?, updated_at = ? WHERE id = ?").bind(status, now(), id).run();
 }
 
 /* ---------------- admin: venues ---------------- */

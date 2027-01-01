@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { saveVenueAction, type VenueFormState } from "@/app/admin/venues/actions";
 import type { Venue } from "@/lib/types";
+import { keepFormValues } from "@/components/ui/formReset";
 import { FieldError, LABEL, SubmitButton } from "@/components/admin/Form";
 
 const PREFECTURES = [
@@ -18,7 +19,7 @@ export function VenueForm({ venue }: { venue?: Venue }) {
   const [state, formAction, pending] = useActionState<VenueFormState, FormData>(saveVenueAction, {});
 
   return (
-    <form action={formAction} className="grid gap-4 sm:grid-cols-2" noValidate>
+    <form action={formAction} onReset={keepFormValues} className="grid gap-4 sm:grid-cols-2" noValidate>
       {venue && <input type="hidden" name="id" value={venue.id} />}
 
       <div className="sm:col-span-2">

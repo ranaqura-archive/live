@@ -1,12 +1,15 @@
 import Link from "next/link";
 
-const TABS = [
+export type ProposeTabKey = "setlist" | "event" | "request";
+
+const TABS: { href: string; label: string; en: string; key: ProposeTabKey }[] = [
   { href: "/propose", label: "セットリスト", en: "TRACKS", key: "setlist" },
   { href: "/propose/event", label: "イベント情報", en: "EVENT", key: "event" },
-] as const;
+  { href: "/propose/request", label: "ご要望・報告", en: "VOICE", key: "request" },
+];
 
-/** Switch between the two proposal forms (setlist / event information). */
-export function ProposeTabs({ active }: { active: "setlist" | "event" }) {
+/** Switch between the proposal forms (setlist / event information / requests and error reports). */
+export function ProposeTabs({ active }: { active: ProposeTabKey }) {
   return (
     <nav className="mb-6 flex flex-wrap gap-2" aria-label="申請の種類">
       {TABS.map((tab) => (

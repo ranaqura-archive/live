@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { EVENT_TYPES, SECTIONS, type SetlistItemInput } from "./types";
+import { EVENT_TYPES, REQUEST_CATEGORIES, SECTIONS, type SetlistItemInput } from "./types";
 
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -70,6 +70,14 @@ export const eventSchema = z.object({
 });
 
 export const reviewNoteSchema = z.string().trim().max(300, "300文字以内で").optional();
+
+/** A visitor's request / error report from /propose/request. */
+export const requestSchema = z.object({
+  category: z.enum(REQUEST_CATEGORIES),
+  body: z.string().trim().min(1, "内容を入力してください").max(2000, "2000文字以内で"),
+  pageUrl: optionalText(300),
+  submitterName: optionalText(40),
+});
 
 /** One appearance of a proposed event; the form sends usesSe as "1" / "0" / "" (unknown). */
 export const eventProposalStageSchema = z.object({
