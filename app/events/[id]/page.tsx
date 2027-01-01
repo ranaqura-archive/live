@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { appearanceSummaries, getEvent, getSetlists, listAppearancesForEvent } from "@/lib/db";
+import { appearanceSummaries, getEvent, getMyRecordForEvent, getSetlists, listAppearancesForEvent } from "@/lib/db";
+import { getUser } from "@/lib/auth";
 import { formatDotDate, isUpcoming, prefectureShort, stageTimeOf, weekdayEn } from "@/lib/format";
 import { stageGroups } from "@/lib/types";
 import { SITE } from "@/lib/site";
@@ -9,6 +10,7 @@ import { GamePanel } from "@/components/ui/GamePanel";
 import { EventTypeChip } from "@/components/events/EventTypeChip";
 import { StageTimeBadge } from "@/components/events/StageTimeBadge";
 import { AppearanceBlock } from "@/components/events/AppearanceBlock";
+import { MyRecordPanel } from "@/components/me/MyRecordPanel";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -33,6 +35,9 @@ export default async function EventDetailPage({ params }: PageProps) {
   if (!event) notFound();
   const appearances = await listAppearancesForEvent(event.id);
   const items = await getSetlists(appearances.map((a) => a.id));
+  // MY RECORD costs one small indexed read for logged-in visitors and none for everybody else.
+  const user = await getUser();
+  const record = user ? await getMyRecordForEvent(user.uid, event.id) : null;
   const multiple = appearances.length > 1;
   const stages = stageGroups(appearances);
   // Sets on the same stage are one stage; they are shown in their own boxes under the same number.
@@ -143,6 +148,39 @@ export default async function EventDetailPage({ params }: PageProps) {
           <p className="text-xs font-semibold text-ink-muted">
             掲載内容に誤りがある場合は、各セットリストの下のボタンから正しい内容を申請してください。
           </p>
+        )}
+      </section>
+
+      {/* Private log: how many cheki / photos the visitor took here. Only the visitor's own counts are ever read. */}
+      <section className="mt-10">
+        <h2 className="flex items-center gap-3 text-xl font-black sm:text-2xl">
+          <span className="pixel text-lg leading-none text-mc-pink" aria-hidden>
+            ▶
+          </span>
+          MY RECORD
+          <span className="pixel mt-1 text-xs text-ink-soft">PRIVATE LOG</span>
+        </h2>
+        {user ? (
+          <GamePanel tone="candy" className="mt-5 p-5 sm:p-7">
+            <p className="mb-3 text-xs font-semibold text-ink-muted">
+              このライブで撮ったチェキ・写メの枚数を記録します。記録はあなたにしか見えません。
+            </p>
+            <MyRecordPanel eventId={event.id} initial={record ?? {}} />
+          </GamePanel>
+        ) : (
+          <GamePanel tone="candy" className="mt-5 p-6 text-center sm:p-8">
+            <p className="text-sm font-semibold text-ink-soft">
+              X でログインすると、このライブで撮ったチェキ・写メの枚数をメンバー別に記録できます。記録はあなたにしか見えません。
+            </p>
+            <div className="mt-5">
+              <a
+                href={`/api/auth/x/login?next=${encodeURIComponent(`/events/${event.id}`)}`}
+                className="btn-game bg-ink px-6 py-2.5 text-sm text-white [--btn-ring:var(--color-ink)]"
+              >
+                X でログイン ▶
+              </a>
+            </div>
+          </GamePanel>
         )}
       </section>
     </>

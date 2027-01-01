@@ -33,6 +33,14 @@ export function SiteFooter() {
           </Link>
           いただけると嬉しいです。
         </p>
+        <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-bold text-ink-soft">
+          <Link href="/terms" className="hover:text-lav-deep">
+            利用規約
+          </Link>
+          <Link href="/privacy" className="hover:text-lav-deep">
+            プライバシーポリシー
+          </Link>
+        </p>
         <p className="pixel text-xs text-ink-muted">
           {SITE.greeting} 冒険の旅は今君と始まる — {SITE.name}
         </p>

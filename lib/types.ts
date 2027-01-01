@@ -225,6 +225,35 @@ export interface SiteRequest {
   updated_at: string;
 }
 
+/** A visitor account created by the X login. */
+export interface UserRow {
+  id: number;
+  x_id: string;
+  x_username: string;
+  x_name: string;
+  x_image_url: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+/** One recorded target (member or 囲み) of one event, with the event it belongs to. */
+export interface MyRecordEntry {
+  event_id: number;
+  event_title: string;
+  event_type: EventType;
+  event_date: string;
+  venue_name: string;
+  venue_prefecture: string | null;
+  target_key: string;
+  cheki: number;
+  photo: number;
+}
+
+export interface MyRecordCounts {
+  cheki: number;
+  photo: number;
+}
+
 export interface VenueInput {
   name: string;
   kana?: string;

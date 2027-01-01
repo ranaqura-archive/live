@@ -4,16 +4,31 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SITE } from "@/lib/site";
 
-const LINKS = [
+interface NavLink {
+  href: string;
+  label: string;
+  /** Shown instead of `label` on narrow screens. */
+  short: string;
+  en: string;
+}
+
+const LINKS: NavLink[] = [
   { href: "/events", label: "イベント", short: "イベント", en: "QUEST LOG" },
   { href: "/venues", label: "会場", short: "会場", en: "MAP" },
   { href: "/ranking", label: "ランキング", short: "順位", en: "RANKING" },
   { href: "/propose", label: "申請", short: "申請", en: "SUBMIT" },
-  { href: "/admin", label: "管理", short: "管理", en: "GM MODE" },
 ];
 
-export function SiteHeader() {
+const ADMIN_LINK: NavLink = { href: "/admin", label: "管理", short: "管理", en: "GM MODE" };
+
+export function SiteHeader({ user }: { user: { handle: string } | null }) {
   const pathname = usePathname();
+  // The account entry sits between the public pages and GM MODE: @handle when logged in, otherwise a login prompt.
+  const account: NavLink = user
+    ? { href: "/me", label: `@${user.handle}`, short: `@${user.handle}`, en: "MY RECORD" }
+    : { href: "/me", label: "ログイン", short: "ログイン", en: "MY RECORD" };
+  const links = [...LINKS, account, ADMIN_LINK];
+
   return (
     <header className="sticky top-0 z-40 border-b-2 border-white/70 bg-white/60 backdrop-blur-md">
       {/* Narrow screens: the menu wraps to its own row below the logo so every item stays visible. */}
@@ -28,21 +43,22 @@ export function SiteHeader() {
           </span>
         </Link>
         <nav className="flex w-full items-center justify-between gap-0 sm:w-auto sm:justify-start sm:gap-1" aria-label="メイン">
-          {LINKS.map((link) => {
+          {links.map((link) => {
             const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
             return (
               <Link
                 key={link.href}
                 href={link.href}
+                aria-current={active ? "page" : undefined}
                 className={`rounded-full px-2.5 py-1.5 text-center transition sm:px-3 ${
                   active
                     ? "bg-white text-ink shadow-[0_0_0_2px_var(--color-aqua-deep)]"
                     : "text-ink-soft hover:bg-white/80 hover:text-ink"
                 }`}
               >
-                <span className="block whitespace-nowrap text-xs font-extrabold sm:hidden">{link.short}</span>
-                <span className="hidden whitespace-nowrap text-sm font-extrabold sm:block">{link.label}</span>
-                <span className="pixel hidden text-[10px] text-ink-muted sm:block">{link.en}</span>
+                <span className="block max-w-[6.5rem] truncate text-xs font-extrabold sm:hidden">{link.short}</span>
+                <span className="hidden max-w-[9rem] truncate whitespace-nowrap text-sm font-extrabold sm:block">{link.label}</span>
+                <span className="pixel hidden whitespace-nowrap text-[10px] text-ink-muted sm:block">{link.en}</span>
               </Link>
             );
           })}

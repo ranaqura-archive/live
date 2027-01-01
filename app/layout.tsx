@@ -4,6 +4,7 @@ import { Sparkles } from "@/components/ui/Sparkles";
 import { SiteHeader } from "@/components/ui/SiteHeader";
 import { SiteFooter } from "@/components/ui/SiteFooter";
 import { SITE } from "@/lib/site";
+import { getUser } from "@/lib/auth";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -24,7 +25,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  // Verified from the signed cookie only, so the header costs no database read.
+  const user = await getUser();
   return (
     <html lang="ja">
       <head>
@@ -37,7 +40,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body className="min-h-screen font-sans antialiased">
         <Sparkles />
-        <SiteHeader />
+        <SiteHeader user={user ? { handle: user.handle } : null} />
         <main className="relative z-10 mx-auto w-full max-w-5xl px-4 pb-16 pt-8 sm:px-6">{children}</main>
         <SiteFooter />
       </body>

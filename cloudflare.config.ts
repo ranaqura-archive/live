@@ -21,6 +21,9 @@ export default defineConfig({
       GITHUB_CLIENT_ID: bindings.secret(),
       GITHUB_CLIENT_SECRET: bindings.secret(),
       ADMIN_GITHUB_LOGINS: bindings.secret(),
+      // X (Twitter) app for the visitor login (/me): create it at https://developer.x.com
+      X_CLIENT_ID: bindings.secret(),
+      X_CLIENT_SECRET: bindings.secret(),
     },
   }),
 });

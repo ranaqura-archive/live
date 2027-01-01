@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isRecordTargetKey, RECORD_TARGET_KEYS } from "./members";
 import { EVENT_TYPES, REQUEST_CATEGORIES, SECTIONS, type SetlistItemInput } from "./types";
 
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -78,6 +79,35 @@ export const requestSchema = z.object({
   pageUrl: optionalText(300),
   submitterName: optionalText(40),
 });
+
+const countField = z
+  .number({ error: "0以上の整数で入力してください" })
+  .int("0以上の整数で入力してください")
+  .min(0, "0以上で入力してください")
+  .max(999, "999以下で入力してください");
+
+/** What the MY RECORD panel of an event page submits: a cheki / photo count per target. */
+export const myRecordSchema = z.object({
+  eventId: z.coerce.number().int().positive("イベントを指定してください"),
+  targets: z
+    .array(z.object({ key: z.string().refine(isRecordTargetKey, "記録できない対象です"), cheki: countField, photo: countField }))
+    .max(RECORD_TARGET_KEYS.length),
+});
+
+/** Reads `cheki[<key>]` / `photo[<key>]` of the MY RECORD panel for every known target (other keys are ignored).
+ *  Values stay raw here; myRecordSchema turns and checks them. */
+export function myRecordFromForm(
+  formData: FormData,
+): { eventId: unknown; targets: { key: string; cheki: unknown; photo: unknown }[] } {
+  const count = (field: string, key: string) => {
+    const raw = String(formData.get(`${field}[${key}]`) ?? "").trim();
+    return raw === "" ? 0 : Number(raw);
+  };
+  return {
+    eventId: formData.get("eventId"),
+    targets: RECORD_TARGET_KEYS.map((key) => ({ key, cheki: count("cheki", key), photo: count("photo", key) })),
+  };
+}
 
 /** One appearance of a proposed event; the form sends usesSe as "1" / "0" / "" (unknown). */
 export const eventProposalStageSchema = z.object({

@@ -8,6 +8,8 @@ import type {
   EventProposalStage,
   EventType,
   EventWithVenue,
+  MyRecordCounts,
+  MyRecordEntry,
   Proposal,
   ProposalStatus,
   ProposalWithEvent,
@@ -17,6 +19,7 @@ import type {
   SetlistItemInput,
   SiteRequest,
   Song,
+  UserRow,
   Venue,
   VenueInput,
 } from "./types";
@@ -724,6 +727,98 @@ export async function listRequests(status: RequestStatus | undefined): Promise<S
 
 export async function setRequestStatus(id: number, status: RequestStatus): Promise<void> {
   await db().prepare("UPDATE requests SET status = ?, updated_at = ? WHERE id = ?").bind(status, now(), id).run();
+}
+
+/* ---------------- visitor accounts + MY RECORD (Login with X) ---------------- */
+
+export interface XUserInfo {
+  xId: string;
+  username: string;
+  name: string;
+  imageUrl: string | null;
+}
+
+/** Creates the account on the first login; later logins only refresh the profile. Returns users.id. */
+export async function upsertXUser(info: XUserInfo): Promise<number> {
+  const row = await db()
+    .prepare(
+      `INSERT INTO users (x_id, x_username, x_name, x_image_url) VALUES (?, ?, ?, ?)
+       ON CONFLICT (x_id) DO UPDATE SET
+         x_username = excluded.x_username,
+         x_name = excluded.x_name,
+         x_image_url = excluded.x_image_url,
+         updated_at = excluded.updated_at
+       RETURNING id`,
+    )
+    .bind(info.xId, info.username, info.name, info.imageUrl)
+    .first<{ id: number }>();
+  if (!row) throw new Error("upsertXUser returned no row");
+  return row.id;
+}
+
+export async function getUserById(id: number): Promise<UserRow | null> {
+  const row = await db().prepare("SELECT * FROM users WHERE id = ?").bind(id).first<UserRow>();
+  return row ?? null;
+}
+
+/** Counts per target a visitor recorded for one event; only targets that have a row are present. */
+export async function getMyRecordForEvent(userId: number, eventId: number): Promise<Record<string, MyRecordCounts>> {
+  const { results } = await db()
+    .prepare("SELECT target_key, cheki, photo FROM my_records WHERE user_id = ? AND event_id = ?")
+    .bind(userId, eventId)
+    .all<MyRecordCounts & { target_key: string }>();
+  return Object.fromEntries(results.map((r) => [r.target_key, { cheki: r.cheki, photo: r.photo }]));
+}
+
+/** Every record of one visitor, newest event first. /me derives the totals from this list. */
+export async function listMyRecords(userId: number): Promise<MyRecordEntry[]> {
+  const { results } = await db()
+    .prepare(
+      `SELECT r.event_id, r.target_key, r.cheki, r.photo,
+              e.title AS event_title, e.event_type, e.event_date,
+              v.name AS venue_name, v.prefecture AS venue_prefecture
+       FROM my_records r
+       JOIN events e ON e.id = r.event_id
+       JOIN venues v ON v.id = e.venue_id
+       WHERE r.user_id = ?
+       ORDER BY e.event_date DESC, r.event_id DESC, r.target_key`,
+    )
+    .bind(userId)
+    .all<MyRecordEntry>();
+  return results;
+}
+
+export interface MyRecordInput {
+  key: string;
+  cheki: number;
+  photo: number;
+}
+
+/** Saves one event in a single transaction: targets with a count are upserted, the others lose their row. */
+export async function saveMyRecord(userId: number, eventId: number, targets: MyRecordInput[]): Promise<void> {
+  const statements = targets.map((t) =>
+    t.cheki || t.photo
+      ? db()
+          .prepare(
+            `INSERT INTO my_records (user_id, event_id, target_key, cheki, photo, updated_at) VALUES (?, ?, ?, ?, ?, ?)
+             ON CONFLICT (user_id, event_id, target_key) DO UPDATE SET
+               cheki = excluded.cheki, photo = excluded.photo, updated_at = excluded.updated_at`,
+          )
+          .bind(userId, eventId, t.key, t.cheki, t.photo, now())
+      : db().prepare("DELETE FROM my_records WHERE user_id = ? AND event_id = ? AND target_key = ?").bind(userId, eventId, t.key),
+  );
+  if (statements.length > 0) await db().batch(statements);
+}
+
+/** Removes the account and, by cascade, all of its records. */
+export async function deleteUser(id: number): Promise<void> {
+  await db().prepare("DELETE FROM users WHERE id = ?").bind(id).run();
+}
+
+/** Dashboard figure only: what visitors recorded is never shown to the admin. */
+export async function countUsers(): Promise<number> {
+  const row = await db().prepare("SELECT COUNT(*) AS n FROM users").first<{ n: number }>();
+  return row?.n ?? 0;
 }
 
 /* ---------------- admin: venues ---------------- */

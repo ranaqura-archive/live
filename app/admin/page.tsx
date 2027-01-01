@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getStats, listEventProposals, listProposals, listAllEvents, listRequests } from "@/lib/db";
+import { countUsers, getStats, listEventProposals, listProposals, listAllEvents, listRequests } from "@/lib/db";
 import { countSongs, parseItemsJson, parseStagesJson, REQUEST_CATEGORY_LABELS } from "@/lib/types";
 import { formatDotDate, formatDateTimeJST, isUpcoming, weekdayEn } from "@/lib/format";
 import { GamePanel, type PanelTone } from "@/components/ui/GamePanel";
@@ -10,11 +10,12 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 export const metadata = { title: "ダッシュボード" };
 
 export default async function AdminDashboardPage() {
-  const [stats, pending, pendingEvents, openRequests, events] = await Promise.all([
+  const [stats, pending, pendingEvents, openRequests, users, events] = await Promise.all([
     getStats(),
     listProposals("pending"),
     listEventProposals("pending"),
     listRequests("open"),
+    countUsers(),
     listAllEvents(8),
   ]);
   const next = events.filter((e) => isUpcoming(e.event_date)).slice(0, 3);
@@ -34,8 +35,10 @@ export default async function AdminDashboardPage() {
           />
         </Link>
       </section>
+      {/* Count only: what visitors recorded in MY RECORD is never shown here. */}
+      <p className="pixel mt-3 text-right text-xs text-ink-soft">MY RECORD 利用者 {users} 人</p>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-2">
+      <div className="mt-4 grid gap-6 lg:grid-cols-2">
         <section>
           <SectionHeading title="審査待ちの申請" en="INBOX" accent={5} />
           {pending.length > 0 ? (
