@@ -93,26 +93,33 @@ export const displayNameSchema = z
   .max(20, "名前は20文字以内で入力してください")
   .regex(/^[^\u0000-\u001f\u007f]*$/, "名前に改行や制御文字は使えません");
 
-/** What the MY RECORD panel of an event page submits: a cheki / photo count per target. */
+/** What the MY RECORD panel of an event page submits: a cheki / photo / video count per target. */
 export const myRecordSchema = z.object({
   eventId: z.coerce.number().int().positive("イベントを指定してください"),
   targets: z
-    .array(z.object({ key: z.string().refine(isRecordTargetKey, "記録できない対象です"), cheki: countField, photo: countField }))
+    .array(
+      z.object({
+        key: z.string().refine(isRecordTargetKey, "記録できない対象です"),
+        cheki: countField,
+        photo: countField,
+        video: countField,
+      }),
+    )
     .max(RECORD_TARGET_KEYS.length),
 });
 
-/** Reads `cheki[<key>]` / `photo[<key>]` of the MY RECORD panel for every known target (other keys are ignored).
- *  Values stay raw here; myRecordSchema turns and checks them. */
+/** Reads `cheki[<key>]` / `photo[<key>]` / `video[<key>]` of the MY RECORD panel for every known target (other keys
+ *  are ignored). Values stay raw here; myRecordSchema turns and checks them. */
 export function myRecordFromForm(
   formData: FormData,
-): { eventId: unknown; targets: { key: string; cheki: unknown; photo: unknown }[] } {
+): { eventId: unknown; targets: { key: string; cheki: unknown; photo: unknown; video: unknown }[] } {
   const count = (field: string, key: string) => {
     const raw = String(formData.get(`${field}[${key}]`) ?? "").trim();
     return raw === "" ? 0 : Number(raw);
   };
   return {
     eventId: formData.get("eventId"),
-    targets: RECORD_TARGET_KEYS.map((key) => ({ key, cheki: count("cheki", key), photo: count("photo", key) })),
+    targets: RECORD_TARGET_KEYS.map((key) => ({ key, cheki: count("cheki", key), photo: count("photo", key), video: count("video", key) })),
   };
 }
 

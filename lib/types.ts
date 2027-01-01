@@ -246,11 +246,13 @@ export interface MyRecordEntry {
   target_key: string;
   cheki: number;
   photo: number;
+  video: number;
 }
 
 export interface MyRecordCounts {
   cheki: number;
   photo: number;
+  video: number;
 }
 
 export interface VenueInput {

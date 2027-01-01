@@ -19,7 +19,7 @@ export const MEMBERS: readonly RecordTarget[] = [
 /** Group shots (2ショット, 全員囲み …) are counted in one row instead of per member. */
 export const GROUP_TARGET: RecordTarget = { key: "囲み", dot: "rainbow-line" };
 
-/** What a visitor can record cheki / photo counts for. */
+/** What a visitor can record cheki / photo / video counts for. */
 export const RECORD_TARGETS: readonly RecordTarget[] = [...MEMBERS, GROUP_TARGET];
 export const RECORD_TARGET_KEYS: readonly string[] = RECORD_TARGETS.map((t) => t.key);
 

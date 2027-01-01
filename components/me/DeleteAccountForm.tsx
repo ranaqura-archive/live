@@ -7,7 +7,7 @@ import { ConfirmForm } from "@/components/admin/ConfirmForm";
 /** "Delete my account" on /me: asks for confirmation, then removes the account with all of its records. */
 export function DeleteAccountForm() {
   return (
-    <ConfirmForm action={deleteUserAction} message="アカウントを削除します。記録したチェキ・写メの枚数もすべて消え、元に戻せません。よろしいですか？">
+    <ConfirmForm action={deleteUserAction} message="アカウントを削除します。記録したチェキ・写メ・動画の数もすべて消え、元に戻せません。よろしいですか？">
       <SubmitButton />
     </ConfirmForm>
   );

@@ -11,6 +11,7 @@ import { EventTypeChip } from "@/components/events/EventTypeChip";
 import { DeleteAccountForm } from "@/components/me/DeleteAccountForm";
 import { NameForm } from "@/components/me/NameForm";
 import { RecoveryCodePanel } from "@/components/me/RecoveryCodePanel";
+import { RecordImage } from "@/components/me/RecordImage";
 import { StartPanel } from "@/components/me/StartPanel";
 
 export const metadata: Metadata = { title: "MY RECORD", robots: { index: false } };
@@ -25,9 +26,9 @@ export default async function MePage() {
       <div className="mx-auto max-w-xl">
         <SectionHeading title="MY RECORD" en="PRIVATE LOG" accent={4} />
         <GamePanel tone="candy" className="p-6 text-center sm:p-8">
-          <h1 className="text-xl font-black">チェキ・写メの自分だけの記録</h1>
+          <h1 className="text-xl font-black">チェキ・写メ・動画の自分だけの記録</h1>
           <p className="mt-3 text-sm font-semibold text-ink-soft">
-            ライブごとに撮った枚数をメンバー別に記録できます。記録はあなたにしか見えず、どこにも公開されません。
+            ライブごとに撮ったチェキ・写メの枚数と動画の本数をメンバー別に記録できます。記録はあなたにしか見えず、どこにも公開されません。
             ログインもメールアドレスも不要で、発行される復元コードで別の端末に引き継げます。
           </p>
           <p className="mt-4 text-xs font-semibold text-ink-muted">
@@ -74,26 +75,30 @@ export default async function MePage() {
         <NameForm initial={user.name} />
       </GamePanel>
 
-      <section className="mt-6 grid grid-cols-3 gap-3 sm:gap-4" aria-label="合計">
+      <section className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4" aria-label="合計">
         <Stat label="EVENTS" value={summary.events.length} tone="lav" />
         <Stat label="CHEKI" value={summary.cheki} tone="candy" />
         <Stat label="PHOTO" value={summary.photo} tone="mint" />
+        <Stat label="VIDEO" value={summary.video} tone="aqua" />
       </section>
 
       <section className="mt-8">
         <h2 className="mb-3 text-lg font-black">メンバー別の内訳</h2>
         <GamePanel tone="candy" className="divide-y-2 divide-candy/60">
           {RECORD_TARGETS.map((target) => {
-            const t = summary.byTarget[target.key] ?? { cheki: 0, photo: 0 };
+            const t = summary.byTarget[target.key] ?? { cheki: 0, photo: 0, video: 0 };
             return (
-              <div key={target.key} className="flex items-center gap-3 px-4 py-2.5 text-sm">
+              <div key={target.key} className="flex items-center gap-2 px-3 py-2.5 text-sm sm:gap-3 sm:px-4">
                 <span aria-hidden className={`h-3.5 w-3.5 shrink-0 rounded-full border-2 border-ink/15 ${target.dot}`} />
-                <span className="flex-1 font-extrabold">{target.key}</span>
-                <span className="w-24 text-right text-xs font-semibold text-ink-soft">
+                <span className="min-w-0 flex-1 truncate font-extrabold">{target.key}</span>
+                <span className="w-[4.25rem] text-right text-xs font-semibold text-ink-soft">
                   チェキ <b className="text-ink">{t.cheki}</b>
                 </span>
-                <span className="w-24 text-right text-xs font-semibold text-ink-soft">
+                <span className="w-[3.75rem] text-right text-xs font-semibold text-ink-soft">
                   写メ <b className="text-ink">{t.photo}</b>
+                </span>
+                <span className="w-[3.75rem] text-right text-xs font-semibold text-ink-soft">
+                  動画 <b className="text-ink">{t.video}</b>
                 </span>
               </div>
             );
@@ -138,10 +143,23 @@ export default async function MePage() {
                           className="flex items-center gap-1.5 rounded-full border-2 border-white bg-white/80 px-2.5 py-0.5 text-xs font-bold"
                         >
                           <span aria-hidden className={`h-2.5 w-2.5 rounded-full border border-ink/15 ${dotOf(row.target_key)}`} />
-                          {row.target_key} チェキ{row.cheki}・写メ{row.photo}
+                          {row.target_key} {partsOf(row)}
                         </li>
                       ))}
                     </ul>
+                    {/* The commemorative picture is drawn on the visitor's own device from these saved rows. */}
+                    <RecordImage
+                      compact
+                      event={{
+                        id: event.rows[0].event_id,
+                        title: event.rows[0].event_title,
+                        date: event.rows[0].event_date,
+                        venue: event.rows[0].venue_name,
+                        prefecture: event.rows[0].venue_prefecture,
+                        type: event.rows[0].event_type,
+                      }}
+                      counts={Object.fromEntries(event.rows.map((r) => [r.target_key, { cheki: r.cheki, photo: r.photo, video: r.video }]))}
+                    />
                   </div>
                 ))}
               </GamePanel>
@@ -154,7 +172,7 @@ export default async function MePage() {
         <RecoveryCodePanel />
         <GamePanel tone="candy" className="p-5 sm:p-6">
           <h2 className="text-sm font-black">アカウントを削除</h2>
-          <p className="mt-1 text-xs font-semibold text-ink-soft">記録した枚数をすべて消し、このアカウントは二度と開けなくなります。この操作は取り消せません。</p>
+          <p className="mt-1 text-xs font-semibold text-ink-soft">記録した内容をすべて消し、このアカウントは二度と開けなくなります。この操作は取り消せません。</p>
           <div className="mt-4">
             <DeleteAccountForm />
           </div>
@@ -181,18 +199,32 @@ function summarize(records: MyRecordEntry[]) {
   const groups = new Map<number, EventGroup>();
   let cheki = 0;
   let photo = 0;
+  let video = 0;
   for (const r of records) {
-    const t = (byTarget[r.target_key] ??= { cheki: 0, photo: 0 });
+    const t = (byTarget[r.target_key] ??= { cheki: 0, photo: 0, video: 0 });
     t.cheki += r.cheki;
     t.photo += r.photo;
+    t.video += r.video;
     cheki += r.cheki;
     photo += r.photo;
+    video += r.video;
     const group = groups.get(r.event_id);
     if (group) group.rows.push(r);
     else groups.set(r.event_id, { rows: [r] });
   }
   // Records arrive newest event first, so the map keeps that order.
-  return { byTarget, events: [...groups.values()], cheki, photo };
+  return { byTarget, events: [...groups.values()], cheki, photo, video };
+}
+
+/** "チェキ2・写メ1" for a recorded target; counters at 0 are left out. */
+function partsOf(row: MyRecordEntry) {
+  return [
+    row.cheki && `チェキ${row.cheki}`,
+    row.photo && `写メ${row.photo}`,
+    row.video && `動画${row.video}`,
+  ]
+    .filter(Boolean)
+    .join("・");
 }
 
 const targetIndex = (key: string) => {

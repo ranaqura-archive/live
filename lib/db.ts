@@ -780,17 +780,17 @@ export async function getUserById(id: number): Promise<UserRow | null> {
 /** Counts per target a visitor recorded for one event; only targets that have a row are present. */
 export async function getMyRecordForEvent(userId: number, eventId: number): Promise<Record<string, MyRecordCounts>> {
   const { results } = await db()
-    .prepare("SELECT target_key, cheki, photo FROM my_records WHERE user_id = ? AND event_id = ?")
+    .prepare("SELECT target_key, cheki, photo, video FROM my_records WHERE user_id = ? AND event_id = ?")
     .bind(userId, eventId)
     .all<MyRecordCounts & { target_key: string }>();
-  return Object.fromEntries(results.map((r) => [r.target_key, { cheki: r.cheki, photo: r.photo }]));
+  return Object.fromEntries(results.map((r) => [r.target_key, { cheki: r.cheki, photo: r.photo, video: r.video }]));
 }
 
 /** Every record of one visitor, newest event first. /me derives the totals from this list. */
 export async function listMyRecords(userId: number): Promise<MyRecordEntry[]> {
   const { results } = await db()
     .prepare(
-      `SELECT r.event_id, r.target_key, r.cheki, r.photo,
+      `SELECT r.event_id, r.target_key, r.cheki, r.photo, r.video,
               e.title AS event_title, e.event_type, e.event_date,
               v.name AS venue_name, v.prefecture AS venue_prefecture
        FROM my_records r
@@ -808,19 +808,20 @@ export interface MyRecordInput {
   key: string;
   cheki: number;
   photo: number;
+  video: number;
 }
 
 /** Saves one event in a single transaction: targets with a count are upserted, the others lose their row. */
 export async function saveMyRecord(userId: number, eventId: number, targets: MyRecordInput[]): Promise<void> {
   const statements = targets.map((t) =>
-    t.cheki || t.photo
+    t.cheki || t.photo || t.video
       ? db()
           .prepare(
-            `INSERT INTO my_records (user_id, event_id, target_key, cheki, photo, updated_at) VALUES (?, ?, ?, ?, ?, ?)
+            `INSERT INTO my_records (user_id, event_id, target_key, cheki, photo, video, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)
              ON CONFLICT (user_id, event_id, target_key) DO UPDATE SET
-               cheki = excluded.cheki, photo = excluded.photo, updated_at = excluded.updated_at`,
+               cheki = excluded.cheki, photo = excluded.photo, video = excluded.video, updated_at = excluded.updated_at`,
           )
-          .bind(userId, eventId, t.key, t.cheki, t.photo, now())
+          .bind(userId, eventId, t.key, t.cheki, t.photo, t.video, now())
       : db().prepare("DELETE FROM my_records WHERE user_id = ? AND event_id = ? AND target_key = ?").bind(userId, eventId, t.key),
   );
   if (statements.length > 0) await db().batch(statements);

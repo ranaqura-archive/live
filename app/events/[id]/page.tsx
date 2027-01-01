@@ -165,14 +165,18 @@ export default async function EventDetailPage({ params }: PageProps) {
         {user ? (
           <GamePanel tone="candy" className="mt-5 p-5 sm:p-7">
             <p className="mb-3 text-xs font-semibold text-ink-muted">
-              このライブで撮ったチェキ・写メの枚数を記録します。記録はあなたにしか見えません。
+              このライブで撮ったチェキ・写メの枚数と動画の本数を記録します。記録はあなたにしか見えません。
             </p>
-            <MyRecordPanel eventId={event.id} initial={record ?? {}} />
+            <MyRecordPanel
+              eventId={event.id}
+              initial={record ?? {}}
+              event={{ title: event.title, date: event.event_date, venue: event.venue_name, prefecture: event.venue_prefecture, type: event.event_type }}
+            />
           </GamePanel>
         ) : (
           <GamePanel tone="candy" className="mt-5 p-6 text-center sm:p-8">
             <p className="text-sm font-semibold text-ink-soft">
-              MY RECORD をはじめると、このライブで撮ったチェキ・写メの枚数をメンバー別に記録できます。記録はあなたにしか見えず、復元コードで別の端末にも引き継げます。
+              MY RECORD をはじめると、このライブで撮ったチェキ・写メの枚数と動画の本数をメンバー別に記録できます。記録はあなたにしか見えず、復元コードで別の端末にも引き継げます。
             </p>
             <div className="mt-5">
               <Link
