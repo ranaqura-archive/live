@@ -19,9 +19,11 @@ import { fetchXUser, xOAuthConfigured } from "@/lib/x-oauth";
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const secure = isSecureRequest(url);
-  const fail = (reason: string) => {
+  // `x` carries what X answered when the failure came from X; /me shows it under the generic message.
+  const fail = (reason: string, detail?: string) => {
     const target = new URL("/me", url.origin);
     target.searchParams.set("error", reason);
+    if (detail) target.searchParams.set("x", detail);
     return redirectWithCookies(target, [clearCookie(X_STATE_COOKIE, secure)]);
   };
 
@@ -34,7 +36,7 @@ export async function GET(request: Request) {
   if (!verifier || !xOAuthConfigured()) return fail("not_configured");
 
   const result = await fetchXUser({ code, redirectUri: `${url.origin}/api/auth/x/callback`, verifier });
-  if (!result.ok) return fail(result.reason);
+  if (!result.ok) return fail(result.reason, result.detail);
 
   let uid: number;
   try {

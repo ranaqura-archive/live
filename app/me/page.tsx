@@ -21,9 +21,11 @@ const ERRORS: Record<string, string> = {
   db: "アカウントの作成に失敗しました。少ししてから再度お試しください。",
 };
 
-export default async function MePage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+export default async function MePage({ searchParams }: { searchParams: Promise<{ error?: string; x?: string }> }) {
   const sp = await searchParams;
   const error = sp.error ? (ERRORS[sp.error] ?? "ログインに失敗しました。") : null;
+  // What X answered when the login failed on X's side (set by the callback; no secrets in it).
+  const detail = error && sp.x ? sp.x.slice(0, 200) : null;
   const session = await getUser();
   // A cookie can outlive its account; then it simply counts as logged out.
   const user = session ? await getUserById(session.uid) : null;
@@ -41,6 +43,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           {error && (
             <p role="alert" className="mt-4 rounded-2xl border-2 border-candy-deep bg-candy px-4 py-3 text-sm font-bold">
               {error}
+              {detail && <span className="mt-1 block text-xs font-semibold text-ink-soft">X の応答: {detail}</span>}
             </p>
           )}
           <div className="mt-6">
