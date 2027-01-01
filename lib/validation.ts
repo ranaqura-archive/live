@@ -71,9 +71,38 @@ export const eventSchema = z.object({
 
 export const reviewNoteSchema = z.string().trim().max(300, "300文字以内で").optional();
 
+/** One appearance of a proposed event; the form sends usesSe as "1" / "0" / "" (unknown). */
+export const eventProposalStageSchema = z.object({
+  label: optionalText(40),
+  date: z.string().regex(DATE_RE, "日付を入力してください"),
+  start: timeField(),
+  end: timeField(),
+  minutes: emptyable(z.coerce.number().int().min(1).max(600)),
+  usesSe: z
+    .enum(["1", "0", ""])
+    .optional()
+    .transform((v) => (v === "1" ? true : v === "0" ? false : null)),
+  note: optionalText(300),
+});
+
+export const eventProposalSchema = z.object({
+  title: z.string().trim().min(1, "イベント名を入力してください").max(120, "120文字以内で"),
+  eventType: z.enum(EVENT_TYPES),
+  venueName: z.string().trim().min(1, "会場名を入力してください").max(80, "80文字以内で"),
+  venuePrefecture: optionalText(20),
+  venueCity: optionalText(40),
+  officialUrl: urlField(),
+  note: z.string().trim().max(1000, "1000文字以内で").optional(),
+  stages: z.array(eventProposalStageSchema).min(1, "出演を1つ以上入力してください").max(30, "出演は30件までです"),
+  submitterName: optionalText(40),
+  sourceUrl: urlField(),
+  comment: z.string().trim().max(500, "500文字以内で").optional(),
+});
+
 export type ProposalFormValues = z.infer<typeof proposalSchema>;
 export type VenueFormValues = z.infer<typeof venueSchema>;
 export type EventFormValues = z.infer<typeof eventSchema>;
+export type EventProposalFormValues = z.infer<typeof eventProposalSchema>;
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -112,4 +141,23 @@ export function fieldErrors(error: z.ZodError): Record<string, string> {
     if (!(key in out)) out[key] = issue.message;
   }
   return out;
+}
+
+export const STAGE_FIELDS = ["label", "date", "start", "end", "minutes", "usesSe", "note"] as const;
+
+/**
+ * Turns `stages[i][label|date|start|end|minutes|usesSe|note]` fields into one object per row
+ * (raw strings; eventProposalSchema normalises them).
+ */
+export function stagesFromForm(formData: FormData, prefix = "stages"): Record<(typeof STAGE_FIELDS)[number], string>[] {
+  const indices = new Set<number>();
+  for (const key of formData.keys()) {
+    const m = new RegExp(`^${escapeRe(prefix)}\\[(\\d+)\\]\\[date\\]$`).exec(key);
+    if (m) indices.add(Number(m[1]));
+  }
+  return [...indices].sort((a, b) => a - b).map((i) => {
+    const row = {} as Record<(typeof STAGE_FIELDS)[number], string>;
+    for (const field of STAGE_FIELDS) row[field] = String(formData.get(`${prefix}[${i}][${field}]`) ?? "").trim();
+    return row;
+  });
 }

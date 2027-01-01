@@ -61,6 +61,9 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
           </TabLink>
         </div>
         <span className="pixel text-xs text-ink-soft">{total} EVENTS</span>
+        <Link href="/propose/event" className="btn-game bg-white px-4 py-2 text-sm text-ink [--btn-ring:var(--color-lav-deep)]">
+          ＋ イベント情報を申請する
+        </Link>
       </div>
 
       <form method="get" action="/events" className="mb-6 flex flex-wrap items-end gap-2">

@@ -5,6 +5,8 @@ const MESSAGES: Record<string, { text: string; tone: "ok" | "error" }> = {
   deleted: { text: "イベントを削除しました", tone: "ok" },
   approved: { text: "申請を採用し、セットリストを公開しました", tone: "ok" },
   rejected: { text: "申請を却下しました", tone: "ok" },
+  event_approved: { text: "イベント情報の申請を承認し、イベントを登録しました。内容を確認してください", tone: "ok" },
+  event_rejected: { text: "イベント情報の申請を却下しました", tone: "ok" },
   venue_saved: { text: "会場を保存しました", tone: "ok" },
   venue_deleted: { text: "会場を削除しました", tone: "ok" },
   venue_in_use: { text: "この会場にはイベントが登録されているため削除できません", tone: "error" },

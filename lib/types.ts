@@ -137,6 +137,60 @@ export interface ProposalWithEvent extends Proposal {
   appearance_date: string;
 }
 
+/** One appearance of a proposed event (event_proposals.stages_json). */
+export interface EventProposalStage {
+  label: string | null;
+  date: string;
+  start: string | null;
+  end: string | null;
+  minutes: number | null;
+  usesSe: boolean | null;
+  note: string | null;
+}
+
+/** An anonymous proposal of event information; approving it creates the event. */
+export interface EventProposal {
+  id: number;
+  title: string;
+  event_type: EventType;
+  venue_name: string;
+  venue_prefecture: string | null;
+  venue_city: string | null;
+  official_url: string | null;
+  note: string | null;
+  stages_json: string;
+  submitter_name: string | null;
+  source_url: string | null;
+  comment: string | null;
+  status: ProposalStatus;
+  reviewer_note: string | null;
+  reviewed_at: string | null;
+  reviewed_by: string | null;
+  ip_hash: string | null;
+  created_event_id: number | null;
+  created_at: string;
+}
+
+export function parseStagesJson(json: string): EventProposalStage[] {
+  try {
+    const parsed = JSON.parse(json);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((x): x is Record<string, unknown> => x !== null && typeof x === "object" && typeof x.date === "string")
+      .map((x) => ({
+        label: typeof x.label === "string" && x.label.trim() ? x.label.trim() : null,
+        date: x.date as string,
+        start: typeof x.start === "string" && x.start ? x.start : null,
+        end: typeof x.end === "string" && x.end ? x.end : null,
+        minutes: typeof x.minutes === "number" ? x.minutes : null,
+        usesSe: typeof x.usesSe === "boolean" ? x.usesSe : null,
+        note: typeof x.note === "string" && x.note.trim() ? x.note.trim() : null,
+      }));
+  } catch {
+    return [];
+  }
+}
+
 export interface Song {
   id: number;
   title: string;

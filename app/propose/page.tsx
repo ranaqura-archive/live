@@ -5,6 +5,7 @@ import { GamePanel } from "@/components/ui/GamePanel";
 import { GameButton } from "@/components/ui/GameButton";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ProposalForm, type PickerEntry } from "@/components/propose/ProposalForm";
+import { ProposeTabs } from "@/components/propose/ProposeTabs";
 
 export const metadata: Metadata = { title: "セットリストを申請" };
 
@@ -22,6 +23,7 @@ export default async function ProposePage({
     return (
       <>
         <SectionHeading title="セットリストを申請" en="SUBMIT" accent={5} />
+        <ProposeTabs active="setlist" />
         <GamePanel tone="mint" className="pop-in mx-auto max-w-xl p-8 text-center sm:p-10">
           <p className="pixel text-2xl text-mint-deep">ACCEPTED!</p>
           <h1 className="mt-3 text-xl font-black">申請を受け付けました</h1>
@@ -61,6 +63,7 @@ export default async function ProposePage({
   return (
     <>
       <SectionHeading title="セットリストを申請" en="SUBMIT" accent={5} />
+      <ProposeTabs active="setlist" />
       <p className="mb-6 text-sm font-semibold text-ink-soft">
         現地で聴いた曲順を教えてください。ログイン不要・匿名で申請できます。
       </p>

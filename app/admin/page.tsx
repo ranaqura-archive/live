@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { getStats, listProposals, listAllEvents } from "@/lib/db";
-import { countSongs, parseItemsJson } from "@/lib/types";
+import { getStats, listEventProposals, listProposals, listAllEvents } from "@/lib/db";
+import { countSongs, parseItemsJson, parseStagesJson } from "@/lib/types";
 import { formatDotDate, formatDateTimeJST, isUpcoming, weekdayEn } from "@/lib/format";
 import { GamePanel, type PanelTone } from "@/components/ui/GamePanel";
 import { GameButton } from "@/components/ui/GameButton";
@@ -10,7 +10,12 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 export const metadata = { title: "ダッシュボード" };
 
 export default async function AdminDashboardPage() {
-  const [stats, pending, events] = await Promise.all([getStats(), listProposals("pending"), listAllEvents(8)]);
+  const [stats, pending, pendingEvents, events] = await Promise.all([
+    getStats(),
+    listProposals("pending"),
+    listEventProposals("pending"),
+    listAllEvents(8),
+  ]);
   const next = events.filter((e) => isUpcoming(e.event_date)).slice(0, 3);
 
   return (
@@ -19,8 +24,13 @@ export default async function AdminDashboardPage() {
         <Stat label="EVENTS" value={stats.events} tone="aqua" />
         <Stat label="VENUES" value={stats.venues} tone="mint" />
         <Stat label="SETLISTS" value={stats.setlists} tone="lav" />
-        <Link href="/admin/proposals?status=pending" className="block focus-visible:outline-4 focus-visible:outline-mc-yellow">
-          <Stat label="PENDING" value={stats.pending} tone={stats.pending > 0 ? "candy" : "cream"} highlight={stats.pending > 0} />
+        <Link href={stats.pendingEvents > 0 ? "/admin/event-proposals?status=pending" : "/admin/proposals?status=pending"} className="block focus-visible:outline-4 focus-visible:outline-mc-yellow">
+          <Stat
+            label="PENDING"
+            value={stats.pending + stats.pendingEvents}
+            tone={stats.pending + stats.pendingEvents > 0 ? "candy" : "cream"}
+            highlight={stats.pending + stats.pendingEvents > 0}
+          />
         </Link>
       </section>
 
@@ -52,9 +62,33 @@ export default async function AdminDashboardPage() {
               審査待ちの申請はありません ✦
             </GamePanel>
           )}
-          <div className="mt-3">
+          {pendingEvents.length > 0 && (
+            <>
+              <p className="pixel mt-4 text-xs text-ink-soft">イベント情報の申請 {pendingEvents.length}件</p>
+              <GamePanel tone="mint" className="mt-2 divide-y-2 divide-mint/60">
+                {pendingEvents.slice(0, 5).map((p) => {
+                  const first = parseStagesJson(p.stages_json).map((s) => s.date).sort()[0];
+                  return (
+                    <Link key={p.id} href={`/admin/event-proposals/${p.id}`} className="block px-4 py-3 transition hover:bg-mint/40">
+                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                        <span className="pixel text-ink-soft">#{p.id}</span>
+                        <span className="font-black">{first ? formatDotDate(first) : "日付なし"}</span>
+                        <span className="text-ink-muted">@ {p.venue_name}</span>
+                        <span className="text-ink-muted">･ {p.submitter_name ?? "匿名"} ･ {formatDateTimeJST(p.created_at)}</span>
+                      </div>
+                      <p className="mt-0.5 text-sm font-extrabold">{p.title}</p>
+                    </Link>
+                  );
+                })}
+              </GamePanel>
+            </>
+          )}
+          <div className="mt-3 flex flex-wrap gap-2">
             <GameButton href="/admin/proposals" tone="secondary" size="sm">
-              申請一覧へ
+              セットリスト申請一覧へ
+            </GameButton>
+            <GameButton href="/admin/event-proposals" tone="secondary" size="sm">
+              イベント申請一覧へ
             </GameButton>
           </div>
         </section>

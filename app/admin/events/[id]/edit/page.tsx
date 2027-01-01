@@ -7,9 +7,11 @@ import { GamePanel } from "@/components/ui/GamePanel";
 import { GameButton } from "@/components/ui/GameButton";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { EventForm, type AppearanceFormValue } from "@/components/admin/EventForm";
+import { Flash } from "@/components/admin/Form";
 
 interface PageProps {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ ok?: string }>;
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -18,8 +20,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return { title: event ? `編集: ${event.title}` : "イベントを編集" };
 }
 
-export default async function EditEventPage({ params }: PageProps) {
-  const { id } = await params;
+export default async function EditEventPage({ params, searchParams }: PageProps) {
+  const [{ id }, sp] = await Promise.all([params, searchParams]);
   const event = /^\d+$/.test(id) ? await getEvent(Number(id)) : null;
   if (!event) notFound();
   const [appearanceRows, venues, songs] = await Promise.all([
@@ -45,6 +47,7 @@ export default async function EditEventPage({ params }: PageProps) {
 
   return (
     <>
+      <Flash code={sp.ok} />
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
           <SectionHeading title="イベントを編集" en="EDIT QUEST" accent={0} className="mb-1" />

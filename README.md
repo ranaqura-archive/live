@@ -4,6 +4,7 @@
 
 - **イベント / 会場 / 持ち時間** の登録は管理者（GitHub OAuth 認証）のみ
 - **セットリスト** はログイン不要の匿名申請。管理者が承認したものだけが公開される
+- **イベント情報**（未登録のライブや会場・持ち時間など）も匿名で申請でき（`/propose/event`）、管理者が承認すると会場・イベント・出演が登録される
 - 同じ日に **複数回ステージに立った** 場合は、1つのイベント内でステージ（出演）ごとに持ち時間・SE・セットリストを管理。日付がまたがるイベントは 1 日ずつ別のイベントとして登録。同じステージで複数回出演しただけの場合は、ライブ（1本目・2本目）ごとに別々の枠で表示し、ステージ数には数えません
 - ファンが管理する Google スプレッドシートから **過去のセットリストを一括取込** 可能（会場シートと日付＋イベント名で照合）
 - **年別のランキング**（会場別の出演回数 / 楽曲の披露回数）を `/ranking` で表示
@@ -29,8 +30,9 @@ venues (会場)
 events (イベント: 名称・種別・会場・チケット・公式URL。開場・開演は記録しません)
   └─ appearances (出演=ステージ: 日付・ラベル・持ち時間・SE・会場 ※イベントと違う会場の場合のみ)
        └─ setlist_items (採用済みセットリスト: 曲順・区分・メモ)
-       └─ setlist_proposals (申請: pending / approved / rejected)
+       └─ setlist_proposals (セットリスト申請: pending / approved / rejected)
 songs (曲名マスタ: オートコンプリート用。採用・取込時に自動追加)
+event_proposals (イベント情報の申請: イベント名・会場・出演 (stages_json) ・出典など。承認すると会場・イベント・出演を作成)
 ```
 
 - `events.event_date` は最初の出演日（一覧の並び順用）。管理者保存時に同期される
@@ -195,7 +197,7 @@ D1 の無料プランは **1 日あたり 500 万行まで**の読み込みで�
 ## ディレクトリ
 
 ```
-app/                公開ページ (/, /events, /venues, /ranking, /propose) と管理画面 (/admin/*)、API (/api/auth/*)
+app/                公開ページ (/, /events, /venues, /ranking, /propose, /propose/event) と管理画面 (/admin/*: ダッシュボード / セットリスト申請 / イベント申請 / イベント / 会場)、API (/api/auth/*)
 proxy.ts            /admin/* を GitHub OAuth セッションで保護
 components/         UI（ゲームのダイアログ風パネル、セットリスト表示、フォーム）
 lib/                db.ts (D1 クエリ) / session.ts (Cookie 署名) / validation.ts (zod) / format.ts
@@ -210,7 +212,7 @@ public/             ogp.png (SNS 共有用カード画像) / favicon.svg
 - サイト名・公式リンク・リポジトリURL・本番 URL（`url`）: `lib/site.ts`
 - SNS で共有したときのカード: 画像は `public/ogp.png`（1200×630）を差し替えるだけ。タイトルと説明文は各ページの metadata から自動で作られます（絶対 URL は `lib/site.ts` の `url` を基準にします）
 - 色（メンバーカラー・パステル）: `app/globals.css` の `@theme`
-- 匿名申請のレート制限（既定: 1時間あたり5件/IP）: `lib/rate-limit.ts`
+- 匿名申請のレート制限（既定: 1時間あたり5件/IP。セットリスト申請とイベント情報申請の合算）: `lib/rate-limit.ts`
 
 ## ライセンス
 

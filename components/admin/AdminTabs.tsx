@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 
 const TABS = [
   { href: "/admin", label: "ダッシュボード", en: "HOME" },
-  { href: "/admin/proposals", label: "申請", en: "INBOX" },
+  { href: "/admin/proposals", label: "セットリスト申請", en: "TRACKS" },
+  { href: "/admin/event-proposals", label: "イベント申請", en: "INFO" },
   { href: "/admin/events", label: "イベント", en: "QUEST" },
   { href: "/admin/venues", label: "会場", en: "MAP" },
 ];

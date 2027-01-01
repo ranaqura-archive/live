@@ -4,6 +4,8 @@ import type {
   AppearanceInput,
   AppearanceSummary,
   EventInput,
+  EventProposal,
+  EventProposalStage,
   EventType,
   EventWithVenue,
   Proposal,
@@ -15,7 +17,7 @@ import type {
   Venue,
   VenueInput,
 } from "./types";
-import { parseItemsJson } from "./types";
+import { parseItemsJson, parseStagesJson } from "./types";
 import { todayJST } from "./format";
 
 export function db() {
@@ -144,17 +146,28 @@ export async function listEventsByVenue(venueId: number, limit = 200): Promise<E
   return results;
 }
 
-export async function getStats(): Promise<{ events: number; venues: number; setlists: number; pending: number }> {
+export interface SiteStats {
+  events: number;
+  venues: number;
+  setlists: number;
+  /** Setlist proposals waiting for review. */
+  pending: number;
+  /** Event information proposals waiting for review. */
+  pendingEvents: number;
+}
+
+export async function getStats(): Promise<SiteStats> {
   const row = await db()
     .prepare(
       `SELECT (SELECT COUNT(*) FROM events) AS events,
               (SELECT COUNT(*) FROM venues) AS venues,
               (SELECT COUNT(*) FROM appearances a
                 WHERE EXISTS (SELECT 1 FROM setlist_items s WHERE s.appearance_id = a.id)) AS setlists,
-              (SELECT COUNT(*) FROM setlist_proposals WHERE status = 'pending') AS pending`,
+              (SELECT COUNT(*) FROM setlist_proposals WHERE status = 'pending') AS pending,
+              (SELECT COUNT(*) FROM event_proposals WHERE status = 'pending') AS pendingEvents`,
     )
-    .first<{ events: number; venues: number; setlists: number; pending: number }>();
-  return row ?? { events: 0, venues: 0, setlists: 0, pending: 0 };
+    .first<SiteStats>();
+  return row ?? { events: 0, venues: 0, setlists: 0, pending: 0, pendingEvents: 0 };
 }
 
 /* ---------------- public reads: appearances + setlists ---------------- */
@@ -429,10 +442,14 @@ export async function createProposal(input: CreateProposalInput): Promise<number
   return result.meta.last_row_id;
 }
 
+/** Proposals of the last hour (setlist and event proposals share the limit). */
 export async function proposalCountSince(ipHash: string, isoSince: string): Promise<number> {
   const row = await db()
-    .prepare("SELECT COUNT(*) AS n FROM setlist_proposals WHERE ip_hash = ? AND created_at > ?")
-    .bind(ipHash, isoSince)
+    .prepare(
+      `SELECT (SELECT COUNT(*) FROM setlist_proposals WHERE ip_hash = ? AND created_at > ?)
+            + (SELECT COUNT(*) FROM event_proposals WHERE ip_hash = ? AND created_at > ?) AS n`,
+    )
+    .bind(ipHash, isoSince, ipHash, isoSince)
     .first<{ n: number }>();
   return row?.n ?? 0;
 }
@@ -528,6 +545,134 @@ export async function approveProposal(id: number, reviewedBy: string): Promise<b
       .bind(now(), reviewedBy, id),
   ]);
   return true;
+}
+
+/* ---------------- event proposals ---------------- */
+
+export interface CreateEventProposalInput {
+  title: string;
+  eventType: EventType;
+  venueName: string;
+  venuePrefecture: string | null;
+  venueCity: string | null;
+  officialUrl: string | null;
+  note: string | null;
+  stages: EventProposalStage[];
+  submitterName: string | null;
+  sourceUrl: string | null;
+  comment: string | null;
+  ipHash: string | null;
+}
+
+export async function createEventProposal(input: CreateEventProposalInput): Promise<number> {
+  const result = await db()
+    .prepare(
+      `INSERT INTO event_proposals
+         (title, event_type, venue_name, venue_prefecture, venue_city, official_url, note, stages_json,
+          submitter_name, source_url, comment, ip_hash)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .bind(
+      input.title,
+      input.eventType,
+      input.venueName,
+      input.venuePrefecture,
+      input.venueCity,
+      input.officialUrl,
+      input.note,
+      JSON.stringify(input.stages),
+      input.submitterName,
+      input.sourceUrl,
+      input.comment,
+      input.ipHash,
+    )
+    .run();
+  return result.meta.last_row_id;
+}
+
+export async function eventProposalStatusCounts(): Promise<ProposalCounts> {
+  const { results } = await db()
+    .prepare("SELECT status, COUNT(*) AS n FROM event_proposals GROUP BY status")
+    .all<{ status: ProposalStatus; n: number }>();
+  const counts: ProposalCounts = { all: 0, pending: 0, approved: 0, rejected: 0 };
+  for (const r of results) {
+    counts[r.status] = r.n;
+    counts.all += r.n;
+  }
+  return counts;
+}
+
+/** Newest first, pending ones before the rest. */
+export async function listEventProposals(status: ProposalStatus | undefined): Promise<EventProposal[]> {
+  const where = status ? "WHERE status = ?" : "";
+  const stmt = db().prepare(
+    `SELECT * FROM event_proposals ${where}
+     ORDER BY CASE status WHEN 'pending' THEN 0 ELSE 1 END, created_at DESC, id DESC
+     LIMIT 300`,
+  );
+  const { results } = await (status ? stmt.bind(status) : stmt).all<EventProposal>();
+  return results;
+}
+
+export type EventProposalDetail = EventProposal & { stages: EventProposalStage[] };
+
+export async function getEventProposal(id: number): Promise<EventProposalDetail | null> {
+  const p = await db().prepare("SELECT * FROM event_proposals WHERE id = ?").bind(id).first<EventProposal>();
+  return p ? { ...p, stages: parseStagesJson(p.stages_json) } : null;
+}
+
+export async function setEventProposalStatus(
+  id: number,
+  status: ProposalStatus,
+  reviewerNote: string | null,
+  reviewedBy: string,
+): Promise<void> {
+  await db()
+    .prepare("UPDATE event_proposals SET status = ?, reviewer_note = ?, reviewed_at = ?, reviewed_by = ? WHERE id = ?")
+    .bind(status, reviewerNote, now(), reviewedBy, id)
+    .run();
+}
+
+/**
+ * Approve: creates the venue when its name is unknown, the event and one appearance per stage, and marks
+ * the proposal approved — as one D1 transaction. The event id travels through the proposal row so every
+ * statement resolves it without relying on last_insert_rowid() after later inserts. Returns the event id.
+ */
+export async function approveEventProposal(id: number, reviewedBy: string): Promise<number | null> {
+  const proposal = await db()
+    .prepare("SELECT * FROM event_proposals WHERE id = ? AND status != 'approved'")
+    .bind(id)
+    .first<EventProposal>();
+  if (!proposal) return null;
+  const stages = parseStagesJson(proposal.stages_json);
+  if (stages.length === 0) return null;
+  const eventDate = stages.map((s) => s.date).sort()[0];
+
+  await db().batch([
+    db()
+      .prepare(`INSERT INTO venues (name, prefecture, city)
+                SELECT ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM venues WHERE name = ?)`)
+      .bind(proposal.venue_name, proposal.venue_prefecture, proposal.venue_city, proposal.venue_name),
+    db()
+      .prepare(
+        `INSERT INTO events (title, event_type, event_date, venue_id, official_url, note)
+         SELECT ?, ?, ?, (SELECT id FROM venues WHERE name = ?), ?, ?`,
+      )
+      .bind(proposal.title, proposal.event_type, eventDate, proposal.venue_name, proposal.official_url, proposal.note),
+    db()
+      .prepare("UPDATE event_proposals SET status = 'approved', reviewed_at = ?, reviewed_by = ?, created_event_id = last_insert_rowid() WHERE id = ?")
+      .bind(now(), reviewedBy, id),
+    ...stages.map((s, i) =>
+      db()
+        .prepare(
+          `INSERT INTO appearances (event_id, position, label, event_date, stage_start, stage_end, stage_minutes, uses_se, note, same_stage)
+           SELECT created_event_id, ?, ?, ?, ?, ?, ?, ?, ?, 0 FROM event_proposals WHERE id = ?`,
+        )
+        .bind(i, s.label, s.date, s.start, s.end, s.minutes, s.usesSe === null ? null : s.usesSe ? 1 : 0, s.note, id),
+    ),
+  ]);
+  const row = await db().prepare("SELECT created_event_id FROM event_proposals WHERE id = ?").bind(id).first<{ created_event_id: number | null }>();
+  return row?.created_event_id ?? null;
 }
 
 /* ---------------- admin: venues ---------------- */

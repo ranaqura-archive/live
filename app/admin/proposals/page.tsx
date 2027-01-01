@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { listProposals, listProposalsForEvent, proposalStatusCounts } from "@/lib/db";
-import { PROPOSAL_STATUSES, PROPOSAL_STATUS_LABELS, countSongs, parseItemsJson, type ProposalStatus } from "@/lib/types";
+import { PROPOSAL_STATUSES, countSongs, parseItemsJson, type ProposalStatus } from "@/lib/types";
 import { formatDotDate, formatDateTimeJST } from "@/lib/format";
 import { GamePanel } from "@/components/ui/GamePanel";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { StatusTabs } from "@/components/admin/StatusTabs";
 import { Flash } from "@/components/admin/Form";
 
 export const metadata: Metadata = { title: "申請一覧" };
@@ -41,18 +42,7 @@ export default async function AdminProposalsPage({
       )}
       <Flash code={sp.ok} />
 
-      <div className="mb-4 flex flex-wrap gap-2">
-        <StatusTab href="/admin/proposals" label="すべて" count={counts.all} active={status === undefined && !eventId} />
-        {PROPOSAL_STATUSES.map((s) => (
-          <StatusTab
-            key={s}
-            href={`/admin/proposals?status=${s}`}
-            label={PROPOSAL_STATUS_LABELS[s]}
-            count={counts[s]}
-            active={status === s && !eventId}
-          />
-        ))}
-      </div>
+      <StatusTabs href="/admin/proposals" counts={counts} active={eventId ? null : (status ?? "all")} />
 
       {proposals.length > 0 ? (
         <GamePanel tone="aqua" className="divide-y-2 divide-aqua/60">
@@ -85,20 +75,5 @@ export default async function AdminProposalsPage({
         <GamePanel className="p-8 text-center text-sm font-semibold text-ink-soft">申請はありません</GamePanel>
       )}
     </>
-  );
-}
-
-function StatusTab({ href, label, count, active }: { href: string; label: string; count: number; active: boolean }) {
-  return (
-    <Link
-      href={href}
-      aria-current={active ? "page" : undefined}
-      className={`rounded-full border-2 border-white px-4 py-1.5 text-sm font-extrabold transition ${
-        active ? "bg-ink text-white shadow-[0_0_0_2px_var(--color-mc-pink)]" : "bg-white/80 text-ink-soft hover:bg-white"
-      }`}
-    >
-      {label}
-      <span className="pixel ml-2 text-xs">{count}</span>
-    </Link>
   );
 }
