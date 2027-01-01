@@ -88,7 +88,7 @@ npm run dev                      # http://localhost:3001
 - 総当たり防止として、作成は 1時間あたり 5回/IP、復元は 10回/IP まで（`account_attempts` に IP のハッシュを最大24時間保存。件数は `lib/accounts.ts` の定数で変更）
 - 生成・正規化・ハッシュ化は `lib/accounts.ts`、Cookie は管理者セッションと同じ `lib/session.ts` の署名方式（ドメイン分離あり）です
 - ローカル開発では接続元 IP が取れないため、レート制限はかかりません
-- **記念画像**（`components/me/RecordImage.tsx`）は利用者のブラウザの Canvas で描いて JPEG に書き出すだけで、サーバーでの画像生成も外部サービスもストレージも使いません（運営コストゼロ。Worker の CPU も消費しません）。対応端末では Web Share API でそのまま共有できます
+- **記念画像**（`components/me/RecordImage.tsx`）は利用者のブラウザの Canvas で描いて JPEG に書き出すだけで、サーバーでの画像生成も外部サービスもストレージも使いません（運営コストゼロ。Worker の CPU も消費しません）。対応端末では Web Share API で共有でき、投稿テキストは `#ranaqura-live-archive` のみになります
 
 以前の X (Twitter) ログインは、X API の無料プランでは利用者情報の取得（`GET /2/users/me`）が使えない（Pay Per Use の登録が必要）ため廃止しました。Worker に残っている `X_CLIENT_ID` / `X_CLIENT_SECRET` はもう使わないので、`npx cf workers secrets delete X_CLIENT_ID`（`X_CLIENT_SECRET` も同様）で削除して構いません。
 
@@ -172,6 +172,12 @@ npm run deploy
 
 スキーマを変更したリリース（マイグレーションを追加したもの）は、**先に本番 DB へ `npm run db:migrate:remote`（取込データの修正があれば続けて `npm run db:import:remote`）を実行してから** `npm run deploy` してください。新しいコードは追加した列を参照するため、順番が逆だと公開ページがエラーになります。
 
+### ビルド後の静的ファイルのキャッシュ（`public/_headers`）
+
+`/_next/static/*`（ハッシュ付きの JS / CSS）のキャッシュ規則は `public/_headers` で `max-age=0, must-revalidate`（ETag で再検証）にしています。vinext の既定では 1 年の immutable キャッシュが書き出されますが、Cloudflare はこの規則を **404 応答にも適用**するため、デプロイの切り替えの瞬間に見つからなかったファイルがブラウザに 1 年「存在しない」として残り、その後そのブラウザだけ画面が動かなくなります。このファイルは削除しないでください。
+
+デプロイ後に「特定のブラウザだけ読み込みに失敗する」「更新しても直らない」場合は、そのブラウザのキャッシュに古い 404 が残っています。スーパーリロード（Ctrl + Shift + R）かサイトのキャッシュ削除で直ります。
+
 ### D1 の無料枠
 
 D1 の無料プランは **1 日あたり 500 万行まで**の読み込みで、超えると翌日 09:00（JST）まで DB を使うページがエラーになります。一覧ページは毎回 `venues` の集計（`listVenues`）を実行するため、会場ごとに相関サブクエリーを回す書き方だと 1 閲覧あたり数万行を読んでしまいます。クエリーを追加するときは `EXPLAIN QUERY PLAN` で全件スキャンの有無を確認してください。使用量は Cloudflare のダッシュボード（Workers & Pages → D1）で確認できます。
@@ -224,7 +230,7 @@ lib/                db.ts (D1 クエリ) / session.ts (Cookie 署名) / auth.ts 
 migrations/         D1 スキーマ
 db/seed.sql         任意の初期データ / db/import/ に取込 SQL
 scripts/            d1.mjs (cf CLI ラッパー) / import-sheet.mjs (スプレッドシート取込) / xlsx.mjs (依存なしの xlsx 読み取り)
-public/             ogp.png (SNS 共有用カード画像) / favicon.svg
+public/             ogp.png (SNS 共有用カード画像) / favicon.svg / _headers (ビルド後の静的ファイルのキャッシュ規則。下記)
 ```
 
 ## カスタマイズ

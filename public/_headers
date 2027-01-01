@@ -1,0 +1,6 @@
+# Build assets have content-hashed names, so they could be cached for a year. Cloudflare applies this file to 404s as
+# well, and a one-year rule makes a file that is briefly missing during a deploy stay "missing" in the visitor's
+# browser. So they are revalidated with their ETag instead. (vinext writes its own one-year rule only when this file
+# does not exist.)
+/_next/static/*
+  Cache-Control: public, max-age=0, must-revalidate

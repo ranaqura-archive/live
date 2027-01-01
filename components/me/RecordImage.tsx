@@ -24,6 +24,8 @@ const COLUMNS = [
   { field: "video", label: "動画", edge: 956 },
 ] as const;
 type Field = (typeof COLUMNS)[number]["field"];
+/** The only text that goes with a shared picture: the site's hashtag, nothing else. */
+const SHARE_TEXT = "#ranaqura-live-archive";
 
 const INK = "#2b2d5b";
 const INK_SOFT = "#5b5e8c";
@@ -325,7 +327,8 @@ export function RecordImage({
   const share = async () => {
     if (!image) return;
     try {
-      await navigator.share({ files: [image.file], title: `${event.title}（${formatDotDate(event.date)}）MY RECORD` });
+      // No title: some share targets add it to the post, and the post should hold the hashtag only.
+      await navigator.share({ files: [image.file], text: SHARE_TEXT });
     } catch {
       // Cancelled by the visitor; nothing to report.
     }
