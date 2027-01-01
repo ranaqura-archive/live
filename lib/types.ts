@@ -225,13 +225,12 @@ export interface SiteRequest {
   updated_at: string;
 }
 
-/** A visitor account created by the X login. */
+/** A visitor account, identified by a recovery code of which only the hash is stored. */
 export interface UserRow {
   id: number;
-  x_id: string;
-  x_username: string;
-  x_name: string;
-  x_image_url: string | null;
+  code_hash: string;
+  /** Display name chosen by the visitor; "" until set. */
+  name: string;
   created_at: string;
   updated_at: string;
 }

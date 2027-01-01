@@ -1,13 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import {
-  SESSION_COOKIE,
-  USER_COOKIE,
-  verifySessionToken,
-  verifyUserToken,
-  type AdminSession,
-  type UserSession,
-} from "./session";
+import { SESSION_COOKIE, USER_COOKIE, verifySessionToken, verifyUserToken, type AdminSession, type UserSession } from "./session";
 
 export {
   SESSION_COOKIE,
@@ -16,7 +9,6 @@ export {
   createSessionToken,
   isAdminLogin,
   safeNextPath,
-  safeReturnPath,
   verifySessionToken,
 } from "./session";
 export type { AdminSession, UserSession } from "./session";
@@ -34,7 +26,7 @@ export async function requireAdmin(): Promise<AdminSession> {
   return session;
 }
 
-/** Reads the visitor session (Login with X) from the request cookies. Signed token only, no DB access. */
+/** Reads the visitor session (MY RECORD account) from the request cookies. Signed token only, no DB access. */
 export async function getUser(): Promise<UserSession | null> {
   const store = await cookies();
   return verifyUserToken(store.get(USER_COOKIE)?.value);

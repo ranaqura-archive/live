@@ -9,8 +9,3 @@ ADMIN_GITHUB_LOGINS=your-github-login
 SESSION_SECRET=
 # Another random string, used to hash visitor IPs for rate limiting
 RATE_LIMIT_SALT=
-# X (Twitter) app for the visitor login (MY RECORD). Create it at https://developer.x.com
-# (User authentication settings: Type of App = Web App, Callback URI = http://localhost:3001/api/auth/x/callback).
-# Optional: without these values /me and the event pages still work, only the login button shows an error.
-X_CLIENT_ID=your_x_oauth2_client_id
-X_CLIENT_SECRET=your_x_oauth2_client_secret

@@ -2,16 +2,15 @@ import { env } from "cloudflare:workers";
 
 /**
  * Sessions = HMAC-signed tokens in cookies: one for the admin (GitHub login), one for
- * visitors (Login with X). Pure crypto helpers with no Next.js imports so both route
- * handlers and proxy.ts can use them.
+ * visitors (MY RECORD accounts held together by a recovery code). Pure crypto helpers with
+ * no Next.js imports so both route handlers and proxy.ts can use them.
  */
 export const SESSION_COOKIE = "ranaqura_admin";
 export const OAUTH_STATE_COOKIE = "ranaqura_oauth_state";
 export const SESSION_TTL_SECONDS = 7 * 24 * 60 * 60;
 
-/* visitor accounts (Login with X) */
+/* visitor accounts (MY RECORD) */
 export const USER_COOKIE = "ranaqura_user";
-export const X_STATE_COOKIE = "ranaqura_oauth_x";
 export const USER_TTL_SECONDS = 30 * 24 * 60 * 60;
 
 export interface AdminSession {
@@ -24,10 +23,8 @@ export interface AdminSession {
 export interface UserSession {
   /** users.id */
   uid: number;
-  /** X user id */
-  sub: string;
-  /** X @handle (without the @) */
-  handle: string;
+  /** Display name ("" until the visitor sets one). */
+  name: string;
   /** Expiry as epoch milliseconds */
   exp: number;
 }
@@ -42,7 +39,7 @@ export interface CookieOptions {
 
 const encoder = new TextEncoder();
 
-export function toBase64Url(bytes: ArrayBuffer | Uint8Array): string {
+function toBase64Url(bytes: ArrayBuffer | Uint8Array): string {
   return btoa(String.fromCharCode(...new Uint8Array(bytes)))
     .replace(/\+/g, "-")
     .replace(/\//g, "_")
@@ -116,16 +113,7 @@ export function safeNextPath(next: string | null | undefined): string {
   return next && next.startsWith("/admin") && !next.startsWith("//") && !next.includes("\\") ? next : "/admin";
 }
 
-/** A site path that starts with a single "/" and holds no whitespace, control or backslash characters.
- *  Without that, "/\n/evil.example" would pass a plain startsWith check and still resolve to another host. */
-const RETURN_PATH_RE = /^\/(?![/\\])[^\s\\\u0000-\u001f\u007f]*$/;
-
-/** Post-login destination for visitors (any page of this site). */
-export function safeReturnPath(next: string | null | undefined, fallback = "/me"): string {
-  return next && RETURN_PATH_RE.test(next) ? next : fallback;
-}
-
-/* ---------- visitor accounts (Login with X) ---------- */
+/* ---------- visitor accounts (MY RECORD) ---------- */
 
 export async function createUserToken(user: Omit<UserSession, "exp">): Promise<string> {
   const payload = toBase64Url(
@@ -148,8 +136,7 @@ export async function verifyUserToken(token: string | undefined | null): Promise
   if (
     !session ||
     !Number.isInteger(session.uid) ||
-    typeof session.sub !== "string" ||
-    typeof session.handle !== "string" ||
+    typeof session.name !== "string" ||
     typeof session.exp !== "number" ||
     session.exp < Date.now()
   ) {

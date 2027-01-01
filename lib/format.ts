@@ -25,12 +25,19 @@ export function weekdayJa(dateStr: string): string {
 
 /** Today's date in JST as "YYYY-MM-DD". */
 export function todayJST(): string {
+  return dateOfJST(new Date().toISOString());
+}
+
+/** ISO timestamp → the JST calendar date as "YYYY-MM-DD". */
+export function dateOfJST(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso.slice(0, 10);
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: JST,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  }).format(new Date());
+  }).format(d);
 }
 
 export function isUpcoming(dateStr: string): boolean {

@@ -729,31 +729,47 @@ export async function setRequestStatus(id: number, status: RequestStatus): Promi
   await db().prepare("UPDATE requests SET status = ?, updated_at = ? WHERE id = ?").bind(status, now(), id).run();
 }
 
-/* ---------------- visitor accounts + MY RECORD (Login with X) ---------------- */
+/* ---------------- visitor accounts + MY RECORD ---------------- */
 
-export interface XUserInfo {
-  xId: string;
-  username: string;
-  name: string;
-  imageUrl: string | null;
+/** Creates an account for the hash of a recovery code. Returns users.id. */
+export async function createAccount(codeHash: string): Promise<number> {
+  const result = await db().prepare("INSERT INTO users (code_hash) VALUES (?)").bind(codeHash).run();
+  return result.meta.last_row_id;
 }
 
-/** Creates the account on the first login; later logins only refresh the profile. Returns users.id. */
-export async function upsertXUser(info: XUserInfo): Promise<number> {
+/** The account a recovery code belongs to, looked up by the hash of the code. */
+export async function findAccountByCodeHash(codeHash: string): Promise<UserRow | null> {
+  const row = await db().prepare("SELECT * FROM users WHERE code_hash = ?").bind(codeHash).first<UserRow>();
+  return row ?? null;
+}
+
+/** Issues a new recovery code (its hash) for an account; the previous code stops working. */
+export async function replaceAccountCode(id: number, codeHash: string): Promise<void> {
+  await db().prepare("UPDATE users SET code_hash = ?, updated_at = ? WHERE id = ?").bind(codeHash, now(), id).run();
+}
+
+export async function renameAccount(id: number, name: string): Promise<void> {
+  await db().prepare("UPDATE users SET name = ?, updated_at = ? WHERE id = ?").bind(name, now(), id).run();
+}
+
+export type AccountAttemptKind = "create" | "restore";
+
+/** Counts an account creation / restore attempt and prunes those older than a day: the table only feeds the rate limit. */
+export async function recordAccountAttempt(ipHash: string, kind: AccountAttemptKind): Promise<void> {
+  await db().batch([
+    db().prepare("INSERT INTO account_attempts (ip_hash, kind, created_at) VALUES (?, ?, ?)").bind(ipHash, kind, now()),
+    db()
+      .prepare("DELETE FROM account_attempts WHERE created_at < ?")
+      .bind(new Date(Date.now() - 24 * 3600 * 1000).toISOString()),
+  ]);
+}
+
+export async function accountAttemptsSince(ipHash: string, kind: AccountAttemptKind, isoSince: string): Promise<number> {
   const row = await db()
-    .prepare(
-      `INSERT INTO users (x_id, x_username, x_name, x_image_url) VALUES (?, ?, ?, ?)
-       ON CONFLICT (x_id) DO UPDATE SET
-         x_username = excluded.x_username,
-         x_name = excluded.x_name,
-         x_image_url = excluded.x_image_url,
-         updated_at = excluded.updated_at
-       RETURNING id`,
-    )
-    .bind(info.xId, info.username, info.name, info.imageUrl)
-    .first<{ id: number }>();
-  if (!row) throw new Error("upsertXUser returned no row");
-  return row.id;
+    .prepare("SELECT COUNT(*) AS n FROM account_attempts WHERE ip_hash = ? AND kind = ? AND created_at > ?")
+    .bind(ipHash, kind, isoSince)
+    .first<{ n: number }>();
+  return row?.n ?? 0;
 }
 
 export async function getUserById(id: number): Promise<UserRow | null> {

@@ -86,6 +86,13 @@ const countField = z
   .min(0, "0以上で入力してください")
   .max(999, "999以下で入力してください");
 
+/** Display name of a MY RECORD account. Optional: "" means none. */
+export const displayNameSchema = z
+  .string()
+  .trim()
+  .max(20, "名前は20文字以内で入力してください")
+  .regex(/^[^\u0000-\u001f\u007f]*$/, "名前に改行や制御文字は使えません");
+
 /** What the MY RECORD panel of an event page submits: a cheki / photo count per target. */
 export const myRecordSchema = z.object({
   eventId: z.coerce.number().int().positive("イベントを指定してください"),

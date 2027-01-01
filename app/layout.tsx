@@ -40,7 +40,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       </head>
       <body className="min-h-screen font-sans antialiased">
         <Sparkles />
-        <SiteHeader user={user ? { handle: user.handle } : null} />
+        <SiteHeader user={user ? { name: user.name } : null} />
         <main className="relative z-10 mx-auto w-full max-w-5xl px-4 pb-16 pt-8 sm:px-6">{children}</main>
         <SiteFooter />
       </body>

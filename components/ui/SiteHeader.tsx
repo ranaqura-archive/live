@@ -21,11 +21,13 @@ const LINKS: NavLink[] = [
 
 const ADMIN_LINK: NavLink = { href: "/admin", label: "管理", short: "管理", en: "GM MODE" };
 
-export function SiteHeader({ user }: { user: { handle: string } | null }) {
+export function SiteHeader({ user }: { user: { name: string } | null }) {
   const pathname = usePathname();
-  // The account entry sits between the public pages and GM MODE: @handle when logged in, otherwise a login prompt.
+  // The account entry sits between the public pages and GM MODE: the display name (or MY RECORD) when signed
+  // in, otherwise a prompt that leads to the MY RECORD page.
+  const label = user?.name.trim() || "MY RECORD";
   const account: NavLink = user
-    ? { href: "/me", label: `@${user.handle}`, short: `@${user.handle}`, en: "MY RECORD" }
+    ? { href: "/me", label, short: label, en: "MY RECORD" }
     : { href: "/me", label: "ログイン", short: "ログイン", en: "MY RECORD" };
   const links = [...LINKS, account, ADMIN_LINK];
 

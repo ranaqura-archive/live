@@ -2,57 +2,36 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getUser } from "@/lib/auth";
 import { getUserById, listMyRecords } from "@/lib/db";
-import { formatDotDate, prefectureShort, weekdayEn } from "@/lib/format";
+import { dateOfJST, formatDotDate, prefectureShort, weekdayEn } from "@/lib/format";
 import { RECORD_TARGETS } from "@/lib/members";
 import type { MyRecordCounts, MyRecordEntry } from "@/lib/types";
 import { GamePanel, type PanelTone } from "@/components/ui/GamePanel";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { EventTypeChip } from "@/components/events/EventTypeChip";
 import { DeleteAccountForm } from "@/components/me/DeleteAccountForm";
+import { NameForm } from "@/components/me/NameForm";
+import { RecoveryCodePanel } from "@/components/me/RecoveryCodePanel";
+import { StartPanel } from "@/components/me/StartPanel";
 
 export const metadata: Metadata = { title: "MY RECORD", robots: { index: false } };
 
-const ERRORS: Record<string, string> = {
-  not_configured: "X ログインは現在利用できません。",
-  state: "セッションの有効期限が切れました。もう一度ログインしてください。",
-  denied: "X での認可がキャンセルされました。",
-  token: "X との通信に失敗しました。少ししてから再度お試しください。",
-  user: "X アカウント情報を取得できませんでした。",
-  db: "アカウントの作成に失敗しました。少ししてから再度お試しください。",
-};
-
-export default async function MePage({ searchParams }: { searchParams: Promise<{ error?: string; x?: string }> }) {
-  const sp = await searchParams;
-  const error = sp.error ? (ERRORS[sp.error] ?? "ログインに失敗しました。") : null;
-  // What X answered when the login failed on X's side (set by the callback; no secrets in it).
-  const detail = error && sp.x ? sp.x.slice(0, 200) : null;
+export default async function MePage() {
   const session = await getUser();
-  // A cookie can outlive its account; then it simply counts as logged out.
+  // A cookie can outlive its account; then it simply counts as signed out.
   const user = session ? await getUserById(session.uid) : null;
 
   if (!user) {
     return (
-      <div className="mx-auto max-w-lg">
+      <div className="mx-auto max-w-xl">
         <SectionHeading title="MY RECORD" en="PRIVATE LOG" accent={4} />
         <GamePanel tone="candy" className="p-6 text-center sm:p-8">
-          <p className="pixel text-sm text-candy-deep">ログインが必要です</p>
-          <h1 className="mt-2 text-xl font-black">X アカウントでログイン</h1>
+          <h1 className="text-xl font-black">チェキ・写メの自分だけの記録</h1>
           <p className="mt-3 text-sm font-semibold text-ink-soft">
-            ログインすると、ライブごとに撮ったチェキ・写メの枚数をメンバー別に記録できます。記録はあなたにしか見えず、どこにも公開されません。
+            ライブごとに撮った枚数をメンバー別に記録できます。記録はあなたにしか見えず、どこにも公開されません。
+            ログインもメールアドレスも不要で、発行される復元コードで別の端末に引き継げます。
           </p>
-          {error && (
-            <p role="alert" className="mt-4 rounded-2xl border-2 border-candy-deep bg-candy px-4 py-3 text-sm font-bold">
-              {error}
-              {detail && <span className="mt-1 block text-xs font-semibold text-ink-soft">X の応答: {detail}</span>}
-            </p>
-          )}
-          <div className="mt-6">
-            <a href="/api/auth/x/login?next=%2Fme" className="btn-game bg-ink px-7 py-3 text-base text-white [--btn-ring:var(--color-ink)]">
-              X でログイン ▶
-            </a>
-          </div>
-          <p className="mt-6 text-xs font-semibold text-ink-muted">
-            ログインすると
+          <p className="mt-4 text-xs font-semibold text-ink-muted">
+            始めると
             <Link href="/terms" className="mx-1 font-bold text-ink underline decoration-candy-deep decoration-2 underline-offset-2">
               利用規約
             </Link>
@@ -63,6 +42,9 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
             に同意したものとみなされます。
           </p>
         </GamePanel>
+        <div className="mt-5">
+          <StartPanel />
+        </div>
       </div>
     );
   }
@@ -74,22 +56,22 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
     const year = event.rows[0].event_date.slice(0, 4);
     years.set(year, [...(years.get(year) ?? []), event]);
   }
+  const name = session?.name ?? user.name;
 
   return (
     <>
       <SectionHeading title="MY RECORD" en="PRIVATE LOG" accent={4} />
-      <GamePanel tone="aqua" className="flex flex-wrap items-center gap-4 p-5">
-        {user.x_image_url && (
-          // Served by X; a plain <img> because the Worker does not optimise remote images.
-          <img src={user.x_image_url} alt="" width={56} height={56} referrerPolicy="no-referrer" className="h-14 w-14 rounded-full border-2 border-white" />
-        )}
-        <div className="min-w-0 flex-1">
-          <h1 className="truncate text-lg font-black">{user.x_name}</h1>
-          <p className="truncate text-sm font-semibold text-ink-soft">@{user.x_username}</p>
+      <GamePanel tone="aqua" className="p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <div className="min-w-0">
+            <h1 className="truncate text-lg font-black">{name || "名前未設定"}</h1>
+            <p className="text-xs font-semibold text-ink-soft">{formatDotDate(dateOfJST(user.created_at))} にはじめました</p>
+          </div>
+          <a href="/api/auth/me/logout" className="pixel text-xs text-ink-soft hover:text-lav-deep">
+            LOGOUT ▶
+          </a>
         </div>
-        <a href="/api/auth/x/logout" className="pixel text-xs text-ink-soft hover:text-lav-deep">
-          LOGOUT ▶
-        </a>
+        <NameForm initial={user.name} />
       </GamePanel>
 
       <section className="mt-6 grid grid-cols-3 gap-3 sm:gap-4" aria-label="合計">
@@ -168,12 +150,11 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
         )}
       </section>
 
-      <section className="mt-10">
+      <section className="mt-10 grid gap-5 md:grid-cols-2">
+        <RecoveryCodePanel />
         <GamePanel tone="candy" className="p-5 sm:p-6">
           <h2 className="text-sm font-black">アカウントを削除</h2>
-          <p className="mt-1 text-xs font-semibold text-ink-soft">
-            X アカウントとの連携を解き、記録した枚数をすべて消します。この操作は取り消せません。
-          </p>
+          <p className="mt-1 text-xs font-semibold text-ink-soft">記録した枚数をすべて消し、このアカウントは二度と開けなくなります。この操作は取り消せません。</p>
           <div className="mt-4">
             <DeleteAccountForm />
           </div>

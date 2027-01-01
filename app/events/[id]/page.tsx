@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { appearanceSummaries, getEvent, getMyRecordForEvent, getSetlists, listAppearancesForEvent } from "@/lib/db";
+import { appearanceSummaries, getEvent, getMyRecordForEvent, getSetlists, getUserById, listAppearancesForEvent } from "@/lib/db";
 import { getUser } from "@/lib/auth";
 import { formatDotDate, isUpcoming, prefectureShort, stageTimeOf, weekdayEn } from "@/lib/format";
 import { stageGroups } from "@/lib/types";
@@ -35,9 +35,11 @@ export default async function EventDetailPage({ params }: PageProps) {
   if (!event) notFound();
   const appearances = await listAppearancesForEvent(event.id);
   const items = await getSetlists(appearances.map((a) => a.id));
-  // MY RECORD costs one small indexed read for logged-in visitors and none for everybody else.
-  const user = await getUser();
-  const record = user ? await getMyRecordForEvent(user.uid, event.id) : null;
+  // MY RECORD costs two small indexed reads for logged-in visitors and none for everybody else.
+  const session = await getUser();
+  // A cookie can outlive its account (deleted on another device); then the visitor counts as signed out.
+  const user = session ? await getUserById(session.uid) : null;
+  const record = user ? await getMyRecordForEvent(user.id, event.id) : null;
   const multiple = appearances.length > 1;
   const stages = stageGroups(appearances);
   // Sets on the same stage are one stage; they are shown in their own boxes under the same number.
@@ -170,15 +172,15 @@ export default async function EventDetailPage({ params }: PageProps) {
         ) : (
           <GamePanel tone="candy" className="mt-5 p-6 text-center sm:p-8">
             <p className="text-sm font-semibold text-ink-soft">
-              X でログインすると、このライブで撮ったチェキ・写メの枚数をメンバー別に記録できます。記録はあなたにしか見えません。
+              MY RECORD をはじめると、このライブで撮ったチェキ・写メの枚数をメンバー別に記録できます。記録はあなたにしか見えず、復元コードで別の端末にも引き継げます。
             </p>
             <div className="mt-5">
-              <a
-                href={`/api/auth/x/login?next=${encodeURIComponent(`/events/${event.id}`)}`}
-                className="btn-game bg-ink px-6 py-2.5 text-sm text-white [--btn-ring:var(--color-ink)]"
+              <Link
+                href="/me"
+                className="btn-game bg-linear-to-r from-candy-deep to-mc-orange px-6 py-2.5 text-sm text-white [--btn-ring:var(--color-candy-deep)]"
               >
-                X でログイン ▶
-              </a>
+                MY RECORD をはじめる ▶
+              </Link>
             </div>
           </GamePanel>
         )}

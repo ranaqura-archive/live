@@ -6,7 +6,7 @@
 - **セットリスト** はログイン不要の匿名申請。管理者が承認したものだけが公開される
 - **イベント情報**（未登録のライブや会場・持ち時間など）も匿名で申請でき（`/propose/event`）、管理者が承認すると会場・イベント・出演が登録される
 - **ご要望・誤りの報告** も匿名で受け付けます（`/propose/request`）。サイトには公開されず、管理者が `/admin/requests` で確認して「対応済み」にします
-- **MY RECORD**（`/me`）: X (Twitter) でログインすると、ライブごとに撮った **チェキ・写メの枚数** をメンバー別（＋「囲み」）に自分だけの記録として残せます。イベントページの下部で入力し、`/me` で合計と内訳を見ます。記録はその人にしか見えず、管理画面にも出ません。いつでも `/me` からアカウントごと削除できます
+- **MY RECORD**（`/me`）: ライブごとに撮った **チェキ・写メの枚数** をメンバー別（＋「囲み」）に自分だけの記録として残せます。メールアドレスも SNS アカウントも不要で、「新しくはじめる」のときに一度だけ表示される **復元コード** で別の端末にも引き継げます。イベントページの下部で入力し、`/me` で合計と内訳を見ます。記録はその人にしか見えず、管理画面にも出ません。いつでも `/me` からアカウントごと削除できます
 - 同じ日に **複数回ステージに立った** 場合は、1つのイベント内でステージ（出演）ごとに持ち時間・SE・セットリストを管理。日付がまたがるイベントは 1 日ずつ別のイベントとして登録。同じステージで複数回出演しただけの場合は、ライブ（1本目・2本目）ごとに別々の枠で表示し、ステージ数には数えません
 - ファンが管理する Google スプレッドシートから **過去のセットリストを一括取込** 可能（会場シートと日付＋イベント名で照合）
 - **年別のランキング**（会場別の出演回数 / 楽曲の披露回数）を `/ranking` で表示
@@ -22,7 +22,7 @@
 | DB | Cloudflare D1 (SQLite) |
 | UI | Tailwind CSS v4 / zod / Server Actions |
 | 管理者認証 | GitHub OAuth + HMAC 署名 Cookie |
-| 利用者ログイン | X (Twitter) OAuth 2.0 + PKCE（スコープ `users.read` のみ）+ HMAC 署名 Cookie。X のアクセストークンは保存しません |
+| 利用者アカウント | 復元コードによる匿名アカウント（メールアドレス・SNS は使わない）+ HMAC 署名 Cookie。DB にはコードのハッシュのみ保存 |
 
 `cloudflare.config.ts` が Worker・D1・シークレットの定義です（wrangler.jsonc は使いません）。
 
@@ -37,8 +37,9 @@ events (イベント: 名称・種別・会場・チケット・公式URL。開�
 songs (曲名マスタ: オートコンプリート用。採用・取込時に自動追加)
 event_proposals (イベント情報の申請: イベント名・会場・出演 (stages_json) ・出典など。承認すると会場・イベント・出演を作成)
 requests (ご要望・誤りの報告: 種別・内容・対象ページ・お名前。open / done のみ。サイトには公開しない)
-users (X ログインした利用者: X の利用者ID・@ユーザー名・表示名・アイコンURL)
+users (MY RECORD の利用者: 復元コードの SHA-256 ハッシュ・任意の表示名)
   └─ my_records (MY RECORD: 利用者 × イベント × 対象 (メンバー名 or「囲み」) のチェキ枚数・写メ枚数。本人にしか見せない)
+account_attempts (アカウントの作成・復元の試行: IP のハッシュと種別・時刻のみ。24時間より古い行は記録のついでに削除)
 ```
 
 - `events.event_date` は最初の出演日（一覧の並び順用）。管理者保存時に同期される
@@ -67,8 +68,7 @@ npm run dev                      # http://localhost:3001
 | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | GitHub OAuth App の認証情報 |
 | `ADMIN_GITHUB_LOGINS` | 管理者にする GitHub のログイン名（カンマ区切り） |
 | `SESSION_SECRET` | 32文字以上のランダム文字列（セッション Cookie の署名用） |
-| `RATE_LIMIT_SALT` | 別のランダム文字列（申請者の IP をハッシュ化するための塩） |
-| `X_CLIENT_ID` / `X_CLIENT_SECRET` | X (Twitter) アプリの OAuth 2.0 認証情報（MY RECORD のログイン用）。本番はデプロイ前に必ず設定してください。ローカルでは未設定でも動きますが起動時に警告が出て、ログインボタンはエラーになります |
+| `RATE_LIMIT_SALT` | 別のランダム文字列（申請者の IP をハッシュ化するための塩。アカウント作成・復元の制限にも使います） |
 
 生成例: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
 
@@ -79,16 +79,17 @@ npm run dev                      # http://localhost:3001
 3. 発行された Client ID / Secret を `.dev.vars` に設定
 4. `ADMIN_GITHUB_LOGINS` に自分の GitHub ログイン名を入れる
 
-### X アプリの作成（MY RECORD のログイン用）
+### MY RECORD のアカウント（復元コード）
 
-1. https://developer.x.com で開発者アカウント（無料）を作り、Project と App を作成
-2. App の **User authentication settings** を設定します:
-   - App permissions: **Read** ／ Type of App: **Web App, Automated App or Bot**
-   - Callback URI: `https://<本番ドメイン>/api/auth/x/callback`
-   - Website URL / Terms of service / Privacy policy: 本番の `/`、`/terms`、`/privacy`
-3. 発行された Client ID / Client Secret を `.dev.vars`（ローカル）と本番のシークレットに設定
+外部サービスを使わない匿名アカウントです。`/me` の「新しくはじめる」で作成すると、**復元コード**（英数字 24 文字、`XXXX-XXXX-XXXX-XXXX-XXXX-XXXX` の形）が **そのとき一度だけ** 表示され、「メモしました ▶」でログインします。ログイン状態は署名付き Cookie（30日）で持ち、Cookie が切れたり別の端末で使ったりするときは「復元コードで引き継ぐ」にコードを入力します。
 
-X の OAuth 2.0 は **コールバック URI の完全一致** が必須で、実質 1 つしか登録できません。そのため本番用の URI を登録し、ローカルで X ログインの完了まで試すには一時的に `http://localhost:3001/api/auth/x/callback` に差し替えます（記録の保存など X との通信以外は、ローカルではセッション Cookie を自作して確認できます）。`/terms` と `/privacy` の文章は利用開始前に必ず見直してください。
+- DB に保存するのはコードの SHA-256 ハッシュ（`users.code_hash`）だけです。**コードを失い、ログイン状態も残っていないアカウントは、運営者でも復元できません**（`/terms`・`/privacy` に書いてあります。文章は公開前に見直してください）
+- ログイン中であれば「新しいコードを発行」で、古いコードを無効にして発行し直せます
+- 総当たり防止として、作成は 1時間あたり 5回/IP、復元は 10回/IP まで（`account_attempts` に IP のハッシュを最大24時間保存。件数は `lib/accounts.ts` の定数で変更）
+- 生成・正規化・ハッシュ化は `lib/accounts.ts`、Cookie は管理者セッションと同じ `lib/session.ts` の署名方式（ドメイン分離あり）です
+- ローカル開発では接続元 IP が取れないため、レート制限はかかりません
+
+以前の X (Twitter) ログインは、X API の無料プランでは利用者情報の取得（`GET /2/users/me`）が使えない（Pay Per Use の登録が必要）ため廃止しました。Worker に残っている `X_CLIENT_ID` / `X_CLIENT_SECRET` はもう使わないので、`npx cf workers secrets delete X_CLIENT_ID`（`X_CLIENT_SECRET` も同様）で削除して構いません。
 
 ### 過去セットリストの取込（スプレッドシート）
 
@@ -183,7 +184,6 @@ D1 の無料プランは **1 日あたり 500 万行まで**の読み込みで�
 | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | GitHub OAuth App の認証情報（下記） |
 | `ADMIN_GITHUB_LOGINS` | 管理者にする GitHub のログイン名（カンマ区切り） |
 | `SESSION_SECRET` / `RATE_LIMIT_SALT` | それぞれ別のランダム文字列（生成例は上記） |
-| `X_CLIENT_ID` / `X_CLIENT_SECRET` | X アプリの OAuth 2.0 認証情報（MY RECORD のログイン用。下記） |
 
 後から変更するときは Worker が存在するので、`npx cf workers secrets update <NAME>`（対話式）で 1 つずつ更新できます。
 
@@ -196,14 +196,6 @@ D1 の無料プランは **1 日あたり 500 万行まで**の読み込みで�
 3. Client ID と、**Generate a new client secret** で作った Secret（一度しか表示されません）をシークレットファイルに記入してデプロイ
 4. デプロイで表示された本番 URL を Homepage URL に設定し、Authorization callback URL に `https://<本番ドメイン>/api/auth/callback` を 1 行追加します（複数行可。localhost の行は残して構いません）
 5. `https://<本番ドメイン>/login` から GitHub でログインして `/admin` が開けば完了です
-
-### 本番用 X アプリ（MY RECORD）
-
-X はコールバック URI を 1 つしか実質登録できないため、**本番用の URI を登録します**（作成手順は上記「X アプリの作成」）。
-
-1. Worker が存在しない初回はシークレットファイルに、2 回目以降は `npx cf workers secrets update X_CLIENT_ID` → `X_CLIENT_SECRET` で認証情報を設定
-2. `npm run db:migrate:remote` で `users` / `my_records` を作ってからデプロイ
-3. `https://<本番ドメイン>/me` から X でログインし、任意のイベントページの「MY RECORD」で枚数を保存 → 更新しても残れば完了です
 
 `cloudflare.config.ts` の D1 id はシークレットではないので、設定後にコミットして構いません。
 
@@ -224,10 +216,10 @@ X はコールバック URI を 1 つしか実質登録できないため、**�
 ## ディレクトリ
 
 ```
-app/                公開ページ (/, /events, /venues, /ranking, /propose, /propose/event, /propose/request, /me (MY RECORD), /terms, /privacy) と管理画面 (/admin/*: ダッシュボード / セットリスト申請 / イベント申請 / ご要望 / イベント / 会場)、API (/api/auth/*: GitHub は管理者、/api/auth/x/* は利用者)
+app/                公開ページ (/, /events, /venues, /ranking, /propose, /propose/event, /propose/request, /me (MY RECORD), /terms, /privacy) と管理画面 (/admin/*: ダッシュボード / セットリスト申請 / イベント申請 / ご要望 / イベント / 会場)、API (/api/auth/*: 管理者の GitHub OAuth と、MY RECORD の Cookie を消す /api/auth/me/logout)
 proxy.ts            /admin/* を GitHub OAuth セッションで保護
-components/         UI（ゲームのダイアログ風パネル、セットリスト表示、フォーム） / me/ (MY RECORD の入力パネル・アカウント削除)
-lib/                db.ts (D1 クエリ) / session.ts (Cookie 署名) / auth.ts (管理者・利用者の取得) / x-oauth.ts (X の OAuth 2.0 + PKCE) / members.ts (メンバーと記録対象) / validation.ts (zod) / format.ts
+components/         UI（ゲームのダイアログ風パネル、セットリスト表示、フォーム） / me/ (MY RECORD の入力パネル・復元コードの表示・アカウント削除)
+lib/                db.ts (D1 クエリ) / session.ts (Cookie 署名) / auth.ts (管理者・利用者の取得) / accounts.ts (復元コードの生成・正規化・ハッシュ化とレート制限の定数) / members.ts (メンバーと記録対象) / validation.ts (zod) / format.ts
 migrations/         D1 スキーマ
 db/seed.sql         任意の初期データ / db/import/ に取込 SQL
 scripts/            d1.mjs (cf CLI ラッパー) / import-sheet.mjs (スプレッドシート取込) / xlsx.mjs (依存なしの xlsx 読み取り)
@@ -240,6 +232,7 @@ public/             ogp.png (SNS 共有用カード画像) / favicon.svg
 - SNS で共有したときのカード: 画像は `public/ogp.png`（1200×630）を差し替えるだけ。タイトルと説明文は各ページの metadata から自動で作られます（絶対 URL は `lib/site.ts` の `url` を基準にします）
 - 色（メンバーカラー・パステル）: `app/globals.css` の `@theme`
 - 匿名送信のレート制限（既定: 1時間あたり5件/IP。セットリスト申請・イベント情報申請・ご要望の合算）: `lib/rate-limit.ts`
+- MY RECORD アカウントの作成・復元のレート制限（既定: 1時間あたり 作成5回・復元10回/IP）: `lib/accounts.ts`
 - MY RECORD で記録できる対象（メンバー7人と「囲み」・表示色）: `lib/members.ts`。DB の `my_records.target_key` に名前をそのまま保存するため、追加は `RECORD_TARGETS` への追記で済みます（マイグレーション不要）
 
 ## ライセンス
