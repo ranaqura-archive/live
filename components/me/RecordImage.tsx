@@ -24,8 +24,9 @@ const COLUMNS = [
   { field: "video", label: "動画", edge: 956 },
 ] as const;
 type Field = (typeof COLUMNS)[number]["field"];
-/** The only text that goes with a shared picture: the site's hashtag, nothing else. */
-const SHARE_TEXT = "#ranaqura-live-archive";
+/** The only text that goes with a shared picture: the site's hashtag, nothing else. (X tags end at a hyphen, so
+ *  underscores it is.) */
+const SHARE_TEXT = "#ranaqura_live_archive";
 
 const INK = "#2b2d5b";
 const INK_SOFT = "#5b5e8c";

@@ -88,7 +88,7 @@ npm run dev                      # http://localhost:3001
 - 総当たり防止として、作成は 1時間あたり 5回/IP、復元は 10回/IP まで（`account_attempts` に IP のハッシュを最大24時間保存。件数は `lib/accounts.ts` の定数で変更）
 - 生成・正規化・ハッシュ化は `lib/accounts.ts`、Cookie は管理者セッションと同じ `lib/session.ts` の署名方式（ドメイン分離あり）です
 - ローカル開発では接続元 IP が取れないため、レート制限はかかりません
-- **記念画像**（`components/me/RecordImage.tsx`）は利用者のブラウザの Canvas で描いて JPEG に書き出すだけで、サーバーでの画像生成も外部サービスもストレージも使いません（運営コストゼロ。Worker の CPU も消費しません）。対応端末では Web Share API で共有でき、投稿テキストは `#ranaqura-live-archive` のみになります
+- **記念画像**（`components/me/RecordImage.tsx`）は利用者のブラウザの Canvas で描いて JPEG に書き出すだけで、サーバーでの画像生成も外部サービスもストレージも使いません（運営コストゼロ。Worker の CPU も消費しません）。対応端末では Web Share API で共有でき、投稿テキストは `#ranaqura_live_archive` のみになります（X のハッシュタグはハイフンで切れるため、アンダースコアを使います）
 
 以前の X (Twitter) ログインは、X API の無料プランでは利用者情報の取得（`GET /2/users/me`）が使えない（Pay Per Use の登録が必要）ため廃止しました。Worker に残っている `X_CLIENT_ID` / `X_CLIENT_SECRET` はもう使わないので、`npx cf workers secrets delete X_CLIENT_ID`（`X_CLIENT_SECRET` も同様）で削除して構いません。
 
