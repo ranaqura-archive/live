@@ -773,11 +773,19 @@ export async function replaceSetlist(appearanceId: number, items: SetlistItemInp
  */
 export async function saveAppearances(eventId: number, appearances: AppearanceInput[]): Promise<void> {
   const statements: D1PreparedStatement[] = [];
-  const keepIds: number[] = [];
   const dates: string[] = [];
 
   // Park existing positions on negative values so reordering never trips UNIQUE(event_id, position) mid-batch.
   statements.push(db().prepare("UPDATE appearances SET position = -id - 1 WHERE event_id = ?").bind(eventId));
+
+  // Remove the appearances that are not part of the submission (cascading to their setlists and proposals)
+  // before the new ones are inserted — done afterwards it would delete the rows just inserted.
+  const keepIds = appearances.map((a) => a.id).filter((id): id is number => typeof id === "number");
+  statements.push(
+    keepIds.length > 0
+      ? db().prepare(`DELETE FROM appearances WHERE event_id = ? AND id NOT IN (${placeholders(keepIds.length)})`).bind(eventId, ...keepIds)
+      : db().prepare("DELETE FROM appearances WHERE event_id = ?").bind(eventId),
+  );
 
   for (const [position, app] of appearances.entries()) {
     dates.push(app.date);
@@ -795,7 +803,6 @@ export async function saveAppearances(eventId: number, appearances: AppearanceIn
       now(),
     ];
     if (app.id) {
-      keepIds.push(app.id);
       statements.push(
         db()
           .prepare(
@@ -839,15 +846,6 @@ export async function saveAppearances(eventId: number, appearances: AppearanceIn
     }
   }
 
-  if (keepIds.length > 0) {
-    statements.push(
-      db()
-        .prepare(`DELETE FROM appearances WHERE event_id = ? AND id NOT IN (${placeholders(keepIds.length)})`)
-        .bind(eventId, ...keepIds),
-    );
-  } else {
-    statements.push(db().prepare("DELETE FROM appearances WHERE event_id = ?").bind(eventId));
-  }
   statements.push(
     db().prepare("UPDATE events SET event_date = ?, updated_at = ? WHERE id = ?").bind(
       dates.sort()[0],

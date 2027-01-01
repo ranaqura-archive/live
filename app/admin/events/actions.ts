@@ -10,7 +10,9 @@ export interface EventFormState {
   error?: string;
 }
 
-/** Collects `apps[i][…]` fields (including nested `apps[i][items][j][…]` rows) into appearance objects. */
+/** Collects `apps[i][…]` fields (including nested `apps[i][items][j][…]` rows) into appearance objects.
+ *  New stages (no id) added with "＋ ステージを追加" but left completely empty at the end of the list are
+ *  dropped instead of failing the save; an empty stage in the middle still gets its inline error. */
 function appearancesFromForm(formData: FormData) {
   const indices = new Set<number>();
   for (const key of formData.keys()) {
@@ -18,7 +20,18 @@ function appearancesFromForm(formData: FormData) {
     if (m) indices.add(Number(m[1]));
   }
   const get = (i: number, field: string) => String(formData.get(`apps[${i}][${field}]`) ?? "").trim();
-  return [...indices].sort((a, b) => a - b).map((i) => ({
+  const blank = (i: number) =>
+    !get(i, "id") &&
+    ["date", "label", "stageStart", "stageEnd", "stageMinutes", "note", "venueId"].every((f) => !get(i, f)) &&
+    get(i, "usesSe") === "" &&
+    formData.get(`apps[${i}][sameStage]`) !== "on" &&
+    rowsFromForm(formData, `apps[${i}][items]`).length === 0;
+  const sorted = [...indices].sort((a, b) => a - b);
+  const lastFilled = sorted.findLastIndex((i) => !blank(i));
+  // (a list of nothing but empty stages keeps its first row so validation can ask for a date)
+  return sorted
+    .slice(0, Math.max(lastFilled + 1, 1))
+    .map((i) => ({
     id: get(i, "id") || undefined,
     label: get(i, "label") || undefined,
     date: get(i, "date"),

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { saveEventAction, type EventFormState } from "@/app/admin/events/actions";
 import { EVENT_TYPES, EVENT_TYPE_LABELS, type Venue } from "@/lib/types";
 import { SetlistRows, type RowValue } from "@/components/ui/SetlistRows";
@@ -78,15 +78,33 @@ export function EventForm({ event, appearances, venues, songs }: EventFormProps)
     });
   const remove = (key: string) => setApps((list) => (list.length === 1 ? list : list.filter((a) => a.key !== key)));
 
+  // Row-level problems are listed above the stages; field problems right under the field they concern.
   const appErrors = Object.entries(state.errors ?? {})
-    .filter(([k]) => k.startsWith("appearances"))
+    .filter(([k]) => k.startsWith("appearances") && k.split(".").length < 3)
     .map(([k, m]) => {
       const i = Number(k.split(".")[1]);
       return Number.isInteger(i) ? `STAGE ${i + 1}: ${m}` : m;
     });
+  const fieldError = (i: number, field: string) => state.errors?.[`appearances.${i}.${field}`];
+  const INLINE_FIELDS = ["date", "label", "stageMinutes"];
+  const stageError = (i: number) =>
+    Object.entries(state.errors ?? {})
+      .filter(([k]) => k.startsWith(`appearances.${i}.`) && !INLINE_FIELDS.includes(k.split(".")[2]))
+      .map(([, m]) => m)
+      .join(" / ");
+  const invalid = (i: number, field: string) => (fieldError(i, field) ? { "aria-invalid": true as const } : {});
+
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (!state.errors) return;
+    const first = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
+    if (!first) return;
+    first.scrollIntoView({ block: "center", behavior: "smooth" });
+    first.focus({ preventScroll: true });
+  }, [state]);
 
   return (
-    <form action={formAction} className="space-y-6" noValidate>
+    <form ref={formRef} action={formAction} className="space-y-6" noValidate>
       {event && <input type="hidden" name="id" value={event.id} />}
 
       <fieldset className="grid gap-4 sm:grid-cols-2">
@@ -199,6 +217,11 @@ export function EventForm({ event, appearances, venues, songs }: EventFormProps)
                   </button>
                 </div>
               </div>
+              {stageError(i) && (
+                <p role="alert" className="mb-3 rounded-xl border-2 border-candy-deep bg-candy px-3 py-2 text-xs font-bold">
+                  {stageError(i)}
+                </p>
+              )}
 
               <input type="hidden" name={`${prefix}[id]`} value={app.id ?? ""} />
               <div className="grid gap-3 sm:grid-cols-3">
@@ -214,7 +237,9 @@ export function EventForm({ event, appearances, venues, songs }: EventFormProps)
                     onChange={(e) => update(app.key, { date: e.target.value })}
                     required
                     className="field"
+                    {...invalid(i, "date")}
                   />
+                  <FieldError message={fieldError(i, "date")} />
                 </div>
                 <div>
                   <label className={LABEL} htmlFor={`${prefix}-label`}>
@@ -229,6 +254,7 @@ export function EventForm({ event, appearances, venues, songs }: EventFormProps)
                     className="field"
                     placeholder="DAY1 / 1回目 / 昼の部"
                   />
+                  <FieldError message={fieldError(i, "label")} />
                 </div>
                 <div>
                   <label className={LABEL} htmlFor={`${prefix}-se`}>
@@ -284,9 +310,11 @@ export function EventForm({ event, appearances, venues, songs }: EventFormProps)
                     max={600}
                     value={app.stageMinutes}
                     onChange={(e) => update(app.key, { stageMinutes: e.target.value })}
-                  className="field"
-                  placeholder="例: 25"
-                />
+                    className="field"
+                    placeholder="例: 25（未入力でも保存できます）"
+                    {...invalid(i, "stageMinutes")}
+                  />
+                  <FieldError message={fieldError(i, "stageMinutes")} />
               </div>
               {i > 0 && (
                 <div className="sm:col-span-3">
